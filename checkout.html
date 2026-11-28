@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — GOURI | Beauty, With a Touch of Elegance.</title>
+<meta name="description" content="Complete your GOURI order — shipping details, Cash on Delivery payment, and order summary.">
+
+<!-- Google Fonts: Playfair Display (headings) + Manrope (body/UI) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="checkout.css">
+</head>
+<body>
+
+<!-- ============================================
+     SKIP LINK (accessibility)
+============================================= -->
+<a href="#shipping-form" class="skip-link">Skip to shipping form</a>
+
+<!-- ============================================
+     HEADER
+============================================= -->
+<header class="checkout-header">
+  <div class="checkout-header__inner">
+    <a href="#" class="checkout-header__back" data-back-to-bag aria-label="Back to Bag">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Back to Bag</span>
+    </a>
+
+    <div class="checkout-header__brand">
+      <span class="checkout-header__logo">GOURI</span>
+      <span class="checkout-header__divider" aria-hidden="true"></span>
+      <span class="checkout-header__title">Checkout</span>
+    </div>
+
+    <div class="checkout-header__actions">
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dark theme" aria-pressed="false">
+        <svg class="theme-toggle__icon theme-toggle__icon--sun" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5V5M12 19V21.5M4.2 4.2L6 6M18 18L19.8 19.8M2.5 12H5M19 12H21.5M4.2 19.8L6 18M18 6L19.8 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <svg class="theme-toggle__icon theme-toggle__icon--moon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </button>
+
+      <button type="button" class="icon-button" aria-label="View bag, 2 items">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 8h12l-1 12.5a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5L6 8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span class="icon-button__badge" id="cartCountBadge">2</span>
+      </button>
+
+      <span class="checkout-header__avatar" aria-hidden="true">EV</span>
+    </div>
+  </div>
+</header>
+
+<main class="checkout-page">
+
+  <!-- ============================================
+       PROGRESS INDICATOR
+  ============================================= -->
+  <nav class="progress-tracker" aria-label="Checkout progress">
+    <ol class="progress-tracker__list">
+      <li class="progress-step progress-step--done">
+        <span class="progress-step__circle" aria-hidden="true">
+          <svg width="13" height="10" viewBox="0 0 13 10" fill="none"><path d="M1 5L4.5 8.5L12 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="progress-step__label">Bag</span>
+      </li>
+      <li class="progress-tracker__line" aria-hidden="true"></li>
+      <li class="progress-step progress-step--active" aria-current="step">
+        <span class="progress-step__circle" aria-hidden="true">2</span>
+        <span class="progress-step__label">Delivery</span>
+      </li>
+      <li class="progress-tracker__line" aria-hidden="true"></li>
+      <li class="progress-step progress-step--upcoming">
+        <span class="progress-step__circle" aria-hidden="true">3</span>
+        <span class="progress-step__label">Confirm</span>
+      </li>
+    </ol>
+  </nav>
+
+  <!-- ============================================
+       PAGE INTRO
+  ============================================= -->
+  <div class="page-intro">
+    <div class="page-intro__text">
+      <p class="page-intro__eyebrow">Step 2 of 3</p>
+      <h1 class="page-intro__heading">Checkout</h1>
+      <p class="page-intro__subtitle">You're just one step away from your beauty ritual.</p>
+    </div>
+  </div>
+
+  <!-- ============================================
+       CHECKOUT LAYOUT (form + summary)
+  ============================================= -->
+  <form class="checkout-layout" id="checkoutForm" novalidate>
+
+    <!-- ========== MAIN COLUMN ========== -->
+    <div class="checkout-main">
+
+      <!-- Shipping & Contact -->
+      <section class="checkout-card" aria-labelledby="shipping-heading">
+        <div class="checkout-card__header">
+          <h2 class="checkout-card__title" id="shipping-heading">
+            <span class="checkout-card__index">01</span>
+            Shipping &amp; Contact
+          </h2>
+          <svg class="checkout-card__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h11v8.5H3V7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 10h3.3L20 13v2.5h-6V10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7.5" cy="18" r="1.8" stroke="currentColor" stroke-width="1.5"/><circle cx="16.5" cy="18" r="1.8" stroke="currentColor" stroke-width="1.5"/></svg>
+        </div>
+
+        <div class="form-grid" id="shipping-form">
+          <div class="field">
+            <label for="fullName">Full Name</label>
+            <div class="field__control">
+              <svg class="field__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20c1.4-3.8 4.4-6 7.5-6s6.1 2.2 7.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input type="text" id="fullName" name="fullName" placeholder="e.g. Eleanor Vance" autocomplete="name" required>
+            </div>
+            <p class="field__error" id="fullName-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address</label>
+            <div class="field__control">
+              <svg class="field__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 6.5 12 13l8.5-6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+            <p class="field__error" id="email-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <div class="field__control">
+              <svg class="field__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 4.5h3L10 8l-2 1.6a11 11 0 0 0 5.4 5.4L15 13l3.5 1.5v3a2 2 0 0 1-2.2 2C10.3 19 5 13.7 4.5 7.7A2 2 0 0 1 6.4 5.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              <input type="tel" id="phone" name="phone" placeholder="+1 (555) 234-8901" autocomplete="tel" required>
+            </div>
+            <p class="field__error" id="phone-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="postalCode">Postal Code</label>
+            <div class="field__control">
+              <svg class="field__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9h17" stroke="currentColor" stroke-width="1.6"/></svg>
+              <input type="text" id="postalCode" name="postalCode" placeholder="94107" autocomplete="postal-code" required>
+            </div>
+            <p class="field__error" id="postalCode-error" role="alert"></p>
+          </div>
+
+          <div class="field field--full">
+            <label for="address">Delivery Address</label>
+            <div class="field__control">
+              <svg class="field__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.6 7-11.5A7 7 0 0 0 5 9.5C5 14.4 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.4" stroke="currentColor" stroke-width="1.6"/></svg>
+              <input type="text" id="address" name="address" placeholder="Street address, apartment, suite" autocomplete="street-address" required>
+            </div>
+            <p class="field__error" id="address-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="city">City</label>
+            <div class="field__control">
+              <svg class="field__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V8l5-3.5V20M4 20h16M9 20V11l6-2.5V20M15 20V13l4-1.5V20" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              <input type="text" id="city" name="city" placeholder="San Francisco" autocomplete="address-level2" required>
+            </div>
+            <p class="field__error" id="city-error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label for="instructions">Delivery Instructions <span class="field__optional">Optional</span></label>
+            <div class="field__control field__control--textarea">
+              <textarea id="instructions" name="instructions" rows="1" placeholder="Leave with concierge, ring the bell..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payment Method -->
+      <section class="checkout-card" aria-labelledby="payment-heading">
+        <div class="checkout-card__header">
+          <h2 class="checkout-card__title" id="payment-heading">
+            <span class="checkout-card__index">02</span>
+            Payment Method
+          </h2>
+          <svg class="checkout-card__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M9.5 10.3a2.6 2.6 0 1 1 0 3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 12h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+
+        <label class="payment-option payment-option--selected" for="paymentCod">
+          <input type="radio" id="paymentCod" name="payment" value="cod" checked>
+          <span class="payment-option__icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="6" width="19" height="12.5" rx="2" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12.25" r="2.6" stroke="currentColor" stroke-width="1.6"/></svg>
+          </span>
+          <span class="payment-option__text">
+            <span class="payment-option__name">Cash on Delivery (COD)</span>
+            <span class="payment-option__desc">Pay upon personal handover.</span>
+          </span>
+          <span class="payment-option__check" aria-hidden="true">
+            <svg width="13" height="10" viewBox="0 0 13 10" fill="none"><path d="M1 5L4.5 8.5L12 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </label>
+
+        <p class="payment-note">Pay with cash when your order arrives. Please prepare the exact amount if possible.</p>
+
+        <div class="payment-info">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 11v5.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 8.2h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Secure and convenient. No credit card required.</span>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ========== SIDE COLUMN: ORDER SUMMARY ========== -->
+    <aside class="checkout-side">
+      <section class="checkout-card checkout-card--summary" aria-labelledby="summary-heading">
+        <button type="button" class="checkout-card__header checkout-card__header--toggle" id="summaryToggle" aria-expanded="true" aria-controls="summaryBody">
+          <h2 class="checkout-card__title" id="summary-heading">
+            <span class="checkout-card__index">03</span>
+            Order Summary
+          </h2>
+          <span class="summary-toggle__right">
+            <span class="summary-item-count" id="summaryItemCount">2 items</span>
+            <svg class="summary-toggle__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </button>
+
+        <div class="summary-body" id="summaryBody">
+          <ul class="order-items" id="orderItemsList" aria-label="Items in your order">
+            <!-- Populated by checkout.js from cart data -->
+          </ul>
+
+          <dl class="price-breakdown" id="priceBreakdown">
+            <div class="price-row">
+              <dt>Subtotal</dt>
+              <dd id="priceSubtotal">$0.00</dd>
+            </div>
+            <div class="price-row price-row--discount" id="discountRow" hidden>
+              <dt>Discount <span class="discount-code" id="discountCode"></span></dt>
+              <dd id="priceDiscount">−$0.00</dd>
+            </div>
+            <div class="price-row">
+              <dt>Delivery</dt>
+              <dd id="priceDelivery">$0.00</dd>
+            </div>
+            <div class="price-row">
+              <dt>Estimated Taxes</dt>
+              <dd id="priceTax">$0.00</dd>
+            </div>
+          </dl>
+
+          <div class="price-total">
+            <div>
+              <p class="price-total__label">Total Due</p>
+              <p class="price-total__caption">Payable upon arrival</p>
+            </div>
+            <p class="price-total__amount" id="priceTotal">$0.00</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Brand Experience Note -->
+      <div class="brand-note">
+        <span class="brand-note__icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3c1.2 2.3 1.2 4.6 0 6.9C10.8 7.6 10.8 5.3 12 3Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 9.9c2.6-.9 4.9-.3 6.8 1.5-2.5 1.2-4.8 1-6.8-1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 9.9c-2.6-.9-4.9-.3-6.8 1.5 2.5 1.2 4.8 1 6.8-1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 10v8.5M9 21h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </span>
+        <p>Your bespoke ritual is being prepared with care. Every GOURI order is packaged with our signature attention to detail.</p>
+      </div>
+
+      <!-- Place Order -->
+      <button type="submit" class="place-order-btn" id="placeOrderBtn">
+        <span>Place Order</span>
+        <span class="place-order-btn__amount" id="placeOrderAmount">$0.00</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <ul class="trust-row" aria-label="Order assurances">
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>100% Secure</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4l8 3v6c0 4.5-3.4 7.5-8 9-4.6-1.5-8-4.5-8-9V7l8-3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.3 12l1.9 1.9 3.5-3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Discretion Assured</li>
+        <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 14l4-9h8l4 9M4 14l8 6 8-6M4 14h16" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Eco-Luxe Box</li>
+      </ul>
+    </aside>
+
+  </form>
+</main>
+
+<!-- ============================================
+     ORDER SUCCESS OVERLAY
+============================================= -->
+<div class="success-overlay" id="successOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="successHeading">
+  <div class="success-card">
+    <span class="success-card__icon" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5.5L20 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <h2 id="successHeading">Your Order Has Been Placed!</h2>
+    <p class="success-card__order-number">Order No. <span id="successOrderNumber">—</span></p>
+    <p class="success-card__message">Thank you for choosing GOURI. Your beauty ritual is being prepared with care and will arrive soon — pay your courier by cash on delivery.</p>
+    <button type="button" class="success-card__close" id="successCloseBtn">Continue</button>
+  </div>
+</div>
+
+<script src="checkout.js"></script>
+</body>
+</html>
