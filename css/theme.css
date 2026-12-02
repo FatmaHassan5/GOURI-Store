@@ -1,0 +1,48 @@
+/* ===== GOURI Design System – shared tokens (all pages) ===== */
+:root{
+  /* Palette */
+  --bg:#F7F7F7;            /* Light background */
+  --card:#FFFFFF;          /* Cards (light) */
+  --tile:#F3F1EE;          /* Inputs / inner boxes */
+  --ink:#23262D;           /* Main text */
+  --label:#5E5B58;         /* Secondary text */
+  --muted:#85817D;         /* Muted Gray */
+  --gold:#C8A879;          /* Champagne Gold */
+  --gold-ink:#A07F46;      /* Gold for text / prices (readable) */
+  --gold-soft:#F1E7D6;     /* Soft gold fill */
+  --gold-tint:#FAF5EB;     /* Very light gold surface */
+  --on-gold:#23262D;       /* Text on gold buttons */
+  --border:#E6E2DC;
+  --line:#ECE8E2;
+  --track:#E3DFD9;
+  --todo-dot:#EDEAE6;
+  --shadow:0 1px 3px rgba(35,38,45,.06),0 8px 24px rgba(35,38,45,.04);
+  --gold-glow:rgba(200,168,121,.35);
+  --danger:#B4483E;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Manrope',system-ui,sans-serif;
+
+  /* Aliases used by older rules */
+  --primary:var(--gold);--primary-ink:var(--on-gold);--rose:var(--gold-ink);
+  --pink:var(--gold-soft);--gift-bg:var(--gold-tint);
+}
+[data-theme="dark"]{
+  --bg:#23262D;
+  --card:#2D3139;
+  --tile:#363A43;
+  --ink:#F7F7F7;
+  --label:#CFCBC6;
+  --muted:#9C9893;
+  --gold:#C8A879;
+  --gold-ink:#D9BE92;
+  --gold-soft:#4A4234;
+  --gold-tint:#3A372F;
+  --on-gold:#23262D;
+  --border:#434852;
+  --line:#3C4049;
+  --track:#4A4F59;
+  --todo-dot:#3C4049;
+  --shadow:0 1px 3px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.2);
+  --gold-glow:rgba(200,168,121,.25);
+  --danger:#E27D72;
+}
