@@ -5,21 +5,24 @@
 :root {
   --bg: #F7F7F7;
   --surface: #FFFFFF;          /* cards */
-  --text: #23262D;
+  --text: #1C1C1C;
   --muted: #85817D;
-  --gold: #C8A879;
-  --gold-dark: #B6935F;
-  --on-gold: #FFFFFF;
+  --gold: #F2A62E;
+  --gold-dark: #DD9420;
+  --on-gold: #1C1C1C;
   --border: #E6E3DF;
   --shadow: 0 2px 10px rgba(35, 38, 45, .06);
   --shadow-hover: 0 8px 24px rgba(35, 38, 45, .12);
   --ph-a: #EFE6DA; --ph-b: #DCCBB2;   /* image placeholder gradient */
-  --font-head: 'Playfair Display', Georgia, serif;
-  --font-body: 'Manrope', system-ui, sans-serif;
+  --font-head: 'Libre Caslon Condensed', Georgia, serif;
+  --font-body: 'Inter', Arial, sans-serif;
   --radius: 12px;
 }
 [data-theme="dark"] {
-  --bg: #23262D;
+  --gold: #DDB05C;
+  --gold-dark: #E8C070;
+  --on-gold: #23262E;
+  --bg: #23262E;
   --surface: #2D3139;
   --text: #F7F7F7;
   --muted: #A19D98;

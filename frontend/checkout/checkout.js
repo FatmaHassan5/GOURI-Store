@@ -22,14 +22,13 @@
            variant: "30ml",          // short variant/description (optional)
            image: "https://...",     // product image URL (optional,
                                       //   falls back to a placeholder)
-           price: 68.00,             // unit price, number, in USD (required)
+           price: 68.00,             // unit price, number, in EGP (required)
            quantity: 1               // integer quantity (required)
          },
          ...
        ]
        If this key is missing entirely (no Bag page has written to it
-       yet), checkout.js seeds it with DEMO_CART so the page is always
-       demonstrable. If the key exists but is an empty array, that is
+       yet), checkout.js is treated as an empty bag (no demo products are seeded). If the key exists but is an empty array, that is
        treated as an intentionally empty bag and is left empty — it is
        never silently refilled with demo products. checkout.js clears
        this key (sets it to []) itself once an order has been
@@ -38,7 +37,7 @@
    "gouri_discount"
        Optional. JSON object describing an applied discount/promo:
          { code: "ELEGANCE20", amount: 12.20 }
-       "amount" is a flat USD amount already resolved by the cart
+       "amount" is a flat EGP amount already resolved by the cart
        page (not a percentage) so checkout does not need to know
        promo rules. If absent, no discount row is shown.
 
@@ -65,10 +64,17 @@
 
    DELIVERY & TAX RULES (demo logic — adjust to real business rules)
    -------------------------------------------------------------
-   - Delivery is free over $100 subtotal, otherwise a flat $6.00.
+   - Delivery is free over EGP 1500 subtotal, otherwise a flat EGP 60 (same as cart.js).
    - Estimated tax is a flat 7.2% of (subtotal - discount).
    These live in the CONFIG object below for easy tweaking.
    ============================================================ */
+
+(function () {
+  // Browsing is open to everyone; buying needs an account.
+  var user = null;
+  try { user = JSON.parse(localStorage.getItem("gouri_current_user") || sessionStorage.getItem("gouri_current_user")); } catch (e) { /* ignore */ }
+  if (!user) { location.replace("../auth/login.html?redirect=checkout"); }
+})();
 
 (function () {
   "use strict";
@@ -81,8 +87,8 @@
     discountKey: "gouri_discount",
     themeKey: "gouri_theme",
     lastOrderKey: "gouri_last_order",
-    freeDeliveryThreshold: 100,
-    flatDeliveryFee: 6.0,
+    freeDeliveryThreshold: 1500, // EGP (same as cart.js)
+    flatDeliveryFee: 60, // EGP (same as cart.js)
     taxRate: 0.072,
     // No Home or Shop page exists anywhere in this project yet — only
     // checkout.html/.css/.js have been built. Once a real Home or Shop
@@ -90,28 +96,9 @@
     // "index.html" or "shop.html") and the success modal's Continue
     // button will navigate there instead of reloading checkout.html.
     // Never invent a filename that doesn't exist in the project.
-    homeUrl: null,
+    homeUrl: "../home/index.html",
+    orderConfirmationUrl: "../order_confirmation/order-confirmation.html",
   };
-
-  // Realistic fallback demo cart, used only if no real cart exists yet.
-  const DEMO_CART = [
-    {
-      id: "gouri-serum-rose-glow-30",
-      name: "Rose Glow Serum",
-      variant: "Signature Botanical Ritual · 30ml",
-      image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=160&h=160&fit=crop&q=80",
-      price: 68.0,
-      quantity: 1,
-    },
-    {
-      id: "gouri-cream-hydrating-face-50",
-      name: "Hydrating Face Cream",
-      variant: "Velvet Hydration Complex · 50ml",
-      image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=160&h=160&fit=crop&q=80",
-      price: 54.0,
-      quantity: 1,
-    },
-  ];
 
   const PLACEHOLDER_IMAGE =
     "data:image/svg+xml;utf8," +
@@ -150,7 +137,7 @@
      UTILITIES
   --------------------------------------------------------- */
   function formatCurrency(amount) {
-    return "$" + amount.toFixed(2);
+    return "EGP " + amount.toLocaleString("en-US", { maximumFractionDigits: 2 });
   }
 
   function readJSON(key, fallback) {
@@ -237,8 +224,7 @@
     const raw = localStorage.getItem(CONFIG.cartKey);
 
     if (raw === null) {
-      cart = DEMO_CART.slice();
-      writeJSON(CONFIG.cartKey, cart);
+      cart = [];
     } else {
       try {
         const parsed = JSON.parse(raw);
@@ -558,7 +544,8 @@
       // If an Order Confirmation page exists in the project, this is where
       // you would redirect instead of showing the in-page success state:
       //   window.location.href = "order-confirmation.html";
-      showSuccess(order);
+      window.location.href = CONFIG.orderConfirmationUrl;
+      return;
 
       placeOrderBtn.querySelector("span").textContent = "Place Order";
       isSubmitting = false;

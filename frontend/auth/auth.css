@@ -28,8 +28,8 @@
     --error: #C34F58;
     --success: #66836A;
 
-    --font-display: "Playfair Display", serif;
-    --font-body: "Manrope", sans-serif;
+    --font-display: 'Libre Caslon Condensed', Georgia, serif;
+    --font-body: 'Inter', Arial, sans-serif;
 
     --radius-sm: 10px;
     --radius-md: 18px;
@@ -829,3 +829,4 @@ html[data-theme="dark"] .primary-button {
     background: #E8D9C4;
     color: #291D27;
 }
+[hidden] { display: none !important; }

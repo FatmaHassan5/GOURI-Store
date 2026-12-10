@@ -59,8 +59,8 @@
   --overlay-scrim: rgba(28, 28, 28, 0.55);
 
   /* Type */
-  --font-display: "Playfair Display", "Iowan Old Style", Georgia, serif;
-  --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: 'Libre Caslon Condensed', Georgia, serif;
+  --font-body: 'Inter', Arial, sans-serif;
 
   /* Shape & spacing */
   --radius-sm: 10px;
