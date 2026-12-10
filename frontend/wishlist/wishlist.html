@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Libre+Caslon+Condensed:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Condensed:wght@400;500;600;700&display=swap"
         rel="stylesheet">
 
     <!-- Standalone stylesheet: no dependency on checkout.css -->
@@ -23,15 +23,15 @@
 
     <header class="nav-bar">
         <div class="nav-inner">
-            <a href="index.html" class="nav-logo">GOURI</a>
+            <a href="../home/index.html" class="nav-logo">GOURI</a>
             <nav class="nav-links" aria-label="Main">
-                <a href="index.html">Home</a>
-                <a href="shop.html">Shop</a>
-                <a href="wishlist.html" class="active" aria-current="page">Wishlist</a>
-                <a href="cart.html">Cart<span class="nav-badge" id="cartCountBadge" hidden>0</span></a>
-                <a href="index.html#contact">Contact</a>
+                <a href="../home/index.html">Home</a>
+                <a href="../shop/shop.html">Shop</a>
+                <a href="../wishlist/wishlist.html" class="active" aria-current="page">Wishlist</a>
+                <a href="../cart/cart.html">Cart<span class="nav-badge" id="cartCountBadge" hidden>0</span></a>
+                <a href="../home/index.html#contact">Contact</a>
             </nav>
-            <a href="login.html" class="nav-button">Login</a>
+            <a href="../auth/login.html" class="nav-button">Login</a>
         </div>
     </header>
 
@@ -55,6 +55,33 @@
             <p class="page-intro__eyebrow" id="wishEyebrow">0 saved items</p>
             <h1 class="page-intro__heading">Wishlist</h1>
             <p class="page-intro__subtitle">Your favourites, saved until you're ready for them.</p>
+
+            <!-- Yara: the page's host character (same as Checkout) -->
+            <div class="host" id="host">
+                <figure class="host__figure">
+                    <span class="host__glow" aria-hidden="true"></span>
+                    <svg class="host__spark host__spark--1" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M12 0c.9 6.2 5.8 11.1 12 12-6.2.9-11.1 5.8-12 12-.9-6.2-5.8-11.1-12-12C6.2 11.1 11.1 6.2 12 0Z" />
+                    </svg>
+                    <svg class="host__spark host__spark--2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M12 0c.9 6.2 5.8 11.1 12 12-6.2.9-11.1 5.8-12 12-.9-6.2-5.8-11.1-12-12C6.2 11.1 11.1 6.2 12 0Z" />
+                    </svg>
+                    <svg class="host__spark host__spark--3" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M12 0c.9 6.2 5.8 11.1 12 12-6.2.9-11.1 5.8-12 12-.9-6.2-5.8-11.1-12-12C6.2 11.1 11.1 6.2 12 0Z" />
+                    </svg>
+                    <img class="host__portrait" src="..\images\Laila.png" alt="Yara, your GOURI host" width="120"
+                        height="156">
+                    <figcaption class="host__tag">Your host</figcaption>
+                </figure>
+                <div class="host__bubble">
+                    <p class="host__name">Hi, I'm <span>laila</span></p>
+                    <p class="host__text" id="hostText">Everything you love lives here. Pick your favourites and I'll
+                        help you move them to your bag.</p>
+                </div>
+            </div>
         </div>
 
         <div class="checkout-layout" id="wishLayout">
@@ -79,7 +106,7 @@
                         </svg>
                         <p>Your wishlist is empty</p>
                         <span>Tap the heart on any product to save it here.</span>
-                        <a href="shop.html" class="wish-btn wish-btn--primary">Browse the collection</a>
+                        <a href="../shop/shop.html" class="wish-btn wish-btn--primary">Browse the collection</a>
                     </div>
                 </section>
             </div>
@@ -119,7 +146,8 @@
                     </svg>
                 </button>
 
-                <a href="cart.html" class="wish-btn wish-btn--outline wish-btn--block">View Bag &amp; Checkout</a>
+                <a href="../cart/cart.html" class="wish-btn wish-btn--outline wish-btn--block">View Bag &amp;
+                    Checkout</a>
                 <button type="button" class="wish-link" id="clearBtn">Clear wishlist</button>
 
                 <div class="brand-note">

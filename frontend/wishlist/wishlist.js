@@ -164,6 +164,36 @@
         toast(moved + " item" + (moved === 1 ? "" : "s") + " added to your bag" + (keep.length ? " (" + keep.length + " already at the limit)" : ""));
     }
 
+    /* ---------------- HOST (Yara) ---------------- */
+    const hostText = $("hostText");
+    const HOST_TEXT = {
+        filled: "Everything you love lives here. Pick your favourites and I'll help you move them to your bag.",
+        empty: "Your wishlist is empty for now. Tap the heart on anything you love in the shop and I'll keep it safe here.",
+    };
+    // [selector, tip] — shown while the mouse / keyboard focus is on that control
+    const HOST_TIPS = [
+        [".wish-item .wish-btn--primary", "Love it? Add it to your bag and it's yours."],
+        [".wish-item__remove", "Changed your mind? No worries, you can always save it again."],
+        ["#addAllBtn", "Ready? I'll move everything to your bag in one go."],
+        ["#clearBtn", "Want a fresh start? This clears your whole list."],
+    ];
+    let hostBase = HOST_TEXT.filled;
+    function setHost(text) { if (hostText) hostText.textContent = text; }
+    function hostTip(e) {
+        if (!hostText || !e.target.closest) return;
+        for (let i = 0; i < HOST_TIPS.length; i++) {
+            if (e.target.closest(HOST_TIPS[i][0])) { setHost(HOST_TIPS[i][1]); return; }
+        }
+    }
+    function hostReset(e) {
+        if (!hostText || !e.target.closest) return;
+        if (e.target.closest(".wish-item .wish-btn, .wish-item__remove, #addAllBtn, #clearBtn")) setHost(hostBase);
+    }
+    document.addEventListener("mouseover", hostTip);
+    document.addEventListener("focusin", hostTip);
+    document.addEventListener("mouseout", hostReset);
+    document.addEventListener("focusout", hostReset);
+
     /* ---------------- RENDER ---------------- */
     function render() {
         const wishlist = getWishlist();
@@ -185,6 +215,9 @@
         $("addAllBtn").disabled = n === 0;
         $("clearBtn").hidden = n === 0;
         $("wishLayout").classList.toggle("is-empty", n === 0);
+
+        hostBase = n === 0 ? HOST_TEXT.empty : HOST_TEXT.filled;
+        setHost(hostBase);
 
         listEl.innerHTML = wishlist
             .map(function (i) {
