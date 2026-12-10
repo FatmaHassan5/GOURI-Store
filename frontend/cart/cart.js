@@ -40,17 +40,14 @@
     maxQty: 10,
 
     // Set requireLogin to true to ask for sign-in before checkout.
-    requireLogin: false,
-    loginUrl: "../login/login.html?redirect=checkout",
+    requireLogin: true,
+    loginUrl: "../auth/login.html?redirect=checkout",
     checkoutUrl: "../checkout/checkout.html",
   };
 
   const PROMO_CODES = {
     ELEGANCE20: { type: "percent", value: 10, label: "10% off" },
   };
-
-  // Old USD demo products that may still be saved in the browser
-  const OLD_DEMO_IDS = ["gouri-serum-rose-glow-30", "gouri-cream-hydrating-face-50"];
 
   /* ---------------------------------------------------------
      HELPERS
@@ -103,7 +100,7 @@
     try { parsed = JSON.parse(raw) || []; } catch (err) { parsed = []; }
     cart = (Array.isArray(parsed) ? parsed : [])
       .map(normalizeItem)
-      .filter((i) => i && OLD_DEMO_IDS.indexOf(i.id) === -1);
+      .filter(Boolean);
     if (raw !== null) writeJSON(CONFIG.cartKey, cart);
 
     const d = readJSON(CONFIG.discountKey, null);
@@ -307,7 +304,8 @@
   $("checkoutBtn").addEventListener("click", function () {
     if (!cart.length) return;
     persist();
-    const user = readJSON(CONFIG.userKey, null);
+    const user = readJSON(CONFIG.userKey, null) || readJSON("gouri_current_user", null) ||
+      (function () { try { return JSON.parse(sessionStorage.getItem("gouri_current_user")); } catch (e) { return null; } })();
     location.href = CONFIG.requireLogin && !user ? CONFIG.loginUrl : CONFIG.checkoutUrl;
   });
 

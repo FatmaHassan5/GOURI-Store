@@ -9,22 +9,13 @@
   const money = (n) => { n = Number(n) || 0; return 'EGP ' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* Shown only when this page is opened without a real order (design preview) */
-  const demoOrder = {
-    orderNumber: 'GRI-DEMO001',
-    placedAt: new Date().toISOString(),
-    customer: { fullName: 'Mariam Hassan', email: 'mariam@example.com', phone: '+20 100 000 0000', address: '12 Corniche Road', city: 'Alexandria', postalCode: '21500' },
-    items: [
-      { name: 'CeraVe Hydrating Cleanser', variant: '236ml', brand: 'CeraVe', price: 650, quantity: 1 },
-      { name: 'Dove Body Love Lotion', variant: '400ml', brand: 'Dove', price: 280, quantity: 2 }
-    ]
-  };
-
-  let order = demoOrder;
+  /* This page only makes sense right after checkout. No saved order -> back to the shop. */
+  let order = null;
   try {
     const saved = JSON.parse(localStorage.getItem('gouri_last_order'));
     if (saved && Array.isArray(saved.items) && saved.items.length) order = saved;
   } catch (e) {}
+  if (!order) { window.location.replace('../shop/shop.html'); return; }
 
   const qty = (i) => Number(i.quantity) || 1;
   const subtotal = order.items.reduce((s, i) => s + (Number(i.price) || 0) * qty(i), 0);

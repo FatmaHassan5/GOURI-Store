@@ -128,3 +128,6 @@ h2 { font-family: var(--heading-font); font-size: 26px; line-height: 31px; text-
   .layout { grid-template-columns: 1fr; }
   .item { grid-template-columns: 90px 1fr; gap: 14px; }
 }
+/* shared badges inside hero nav */
+.nav-links a { display: inline-flex; align-items: center; }
+.nav-button { border-radius: 2px; }

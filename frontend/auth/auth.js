@@ -208,12 +208,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         showMessage(
             "loginMessage",
-            "Welcome back! Redirecting to checkout...",
+            (new URLSearchParams(location.search).get("redirect") === "checkout" ? "Welcome back! Redirecting to checkout..." : "Welcome back! Redirecting to the store..."),
             true
         );
 
         setTimeout(() => {
-            window.location.href = "../GOURI-checkout/checkout.html";
+            window.location.href = new URLSearchParams(location.search).get("redirect") === "checkout" ? "../checkout/checkout.html" : "../home/index.html";
         }, 1000);
 
     }
@@ -481,61 +481,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // 9. Dark / Light Mode
     // -------------------------------------
 
-    const themeButton = document.createElement("button");
-
-    themeButton.type = "button";
-    themeButton.id = "themeToggle";
-
-    themeButton.setAttribute("aria-label", "Switch theme");
-
-    themeButton.style.cssText = `
-        position: fixed;
-        bottom: 20px;
-        right: 24px;
-        z-index: 9999;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-
-        padding: 12px 18px;
-
-        min-width: 100px;
-        min-height: 54px;
-
-        border: 2px solid #1c1c1c;
-        border-radius: 40px;
-
-        background: #ffffff;
-        color: #1c1c1c;
-
-        font-family: Manrope, sans-serif;
-        font-size: 15px;
-        font-weight: 600;
-
-        cursor: pointer;
-
-        box-shadow: 0 3px 12px rgba(0,0,0,0.15);
-        transition: 0.25s ease;
-    `;
-
-    document.body.appendChild(themeButton);
+    const themeButton = document.getElementById("themeToggle");
 
 
     function applyTheme(theme) {
 
         document.documentElement.setAttribute("data-theme", theme);
-
-        themeButton.innerHTML = theme === "dark"
-            ? `
-                <span aria-hidden="true">☀</span>
-                <span>Light</span>
-              `
-            : `
-                <span aria-hidden="true">☾</span>
-                <span>Dark</span>
-              `;
 
         themeButton.setAttribute(
             "aria-label",

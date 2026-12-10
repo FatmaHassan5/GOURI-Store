@@ -13,6 +13,7 @@
     discountKey: "gouri_discount",
     themeKey: "gouri_theme",
     maxQty: 10,
+    checkoutUrl: "../checkout/checkout.html",
     promoCodes: { ELEGANCE20: { type: "percent", value: 10 } },
   };
 
@@ -42,7 +43,7 @@
 
   /* ---------- Helpers ---------- */
   const $ = (id) => document.getElementById(id);
-  const money = (n) => "$" + Number(n).toFixed(2);
+  const money = (n) => "EGP " + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
   const round2 = (n) => Math.round(n * 100) / 100;
 
   function readJSON(key, fallback) {
@@ -129,7 +130,7 @@
     const price = unitPrice();
     $("priceNow").textContent = money(price);
     $("priceOld").textContent = money(price + PRODUCT.saving);
-    $("saveBadge").textContent = "Save $" + PRODUCT.saving;
+    $("saveBadge").textContent = "Save EGP " + PRODUCT.saving;
     $("addPrice").textContent = money(price * qty);
     $("qtyVal").textContent = qty;
     $("qtyDec").disabled = qty <= 1;
@@ -154,15 +155,26 @@
     renderPrice();
   });
 
-  /* ---------- Add to bag ---------- */
-  $("addBtn").addEventListener("click", function () {
+  /* ---------- Add to bag / Buy now ---------- */
+  function addCurrentToCart() {
     const s = PRODUCT.sizes[size];
-    const result = addToCart({
+    return addToCart({
       id: s.id, name: PRODUCT.name, price: unitPrice(), variant: s.variant,
       image: PRODUCT.image, category: PRODUCT.category, brand: PRODUCT.brand,
     }, qty);
+  }
+
+  $("addBtn").addEventListener("click", function () {
+    const result = addCurrentToCart();
     if (result === "maxed") return toast("Maximum of " + CONFIG.maxQty + " already in your bag");
     toast(result === "added" ? "Added to your bag" : "Quantity updated in your bag");
+  });
+
+  // Buy Now: put it in the bag, then go straight to checkout.
+  // If the bag already holds the maximum, the item is there anyway, so still continue.
+  $("buyNowBtn").addEventListener("click", function () {
+    addCurrentToCart();
+    window.location.href = CONFIG.checkoutUrl;
   });
 
   /* ---------- Wishlist ---------- */

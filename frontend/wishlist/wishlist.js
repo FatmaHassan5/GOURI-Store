@@ -31,7 +31,7 @@
 
     const $ = (id) => document.getElementById(id);
     const round2 = (n) => Math.round(n * 100) / 100;
-    const money = (n) => "$" + Number(n).toFixed(2);
+    const money = (n) => "EGP " + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
     const esc = (s) =>
         String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
