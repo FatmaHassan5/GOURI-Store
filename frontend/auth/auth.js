@@ -1,7 +1,7 @@
 
 /* =========================================
    GOURI - Authentication & Theme
-   Frontend demo using Local Storage
+   Connected to Node.js / Express / MongoDB
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -20,13 +20,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const registerForm = document.getElementById("registerForm");
 
     const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
-
-    const googleAuth = document.getElementById("googleAuth");
-    const appleAuth = document.getElementById("appleAuth");
+    const themeButton = document.getElementById("themeToggle");
 
 
     // -------------------------------------
-    // 2. Switch Login / Register Tabs
+    // 2. API Configuration
+    // -------------------------------------
+
+    //const API_URL = "/api/auth";
+    const API_URL = "http://localhost:5000/api/auth";
+
+    // -------------------------------------
+    // 3. Switch Login / Register Tabs
     // -------------------------------------
 
     function showPanel(panel) {
@@ -44,20 +49,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         loginTab.setAttribute("aria-selected", isLogin);
         registerTab.setAttribute("aria-selected", !isLogin);
-
     }
 
-    loginTab.addEventListener("click", () => {
-        showPanel("login");
-    });
-
-    registerTab.addEventListener("click", () => {
-        showPanel("register");
-    });
+    loginTab.addEventListener("click", () => showPanel("login"));
+    registerTab.addEventListener("click", () => showPanel("register"));
 
 
     // -------------------------------------
-    // 3. Show / Hide Password
+    // 4. Show / Hide Password
     // -------------------------------------
 
     const eyeIcon = `
@@ -111,32 +110,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 "aria-label",
                 isHidden ? "Hide password" : "Show password"
             );
-
         });
-
     });
 
 
     // -------------------------------------
-    // 4. Helper Functions
+    // 5. Helper Functions
     // -------------------------------------
-
-    function getUsers() {
-
-        return JSON.parse(
-            localStorage.getItem("gouri_users") || "[]"
-        );
-
-    }
-
-    function saveUsers(users) {
-
-        localStorage.setItem(
-            "gouri_users",
-            JSON.stringify(users)
-        );
-
-    }
 
     function showMessage(elementId, message, success = false) {
 
@@ -145,9 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!element) return;
 
         element.textContent = message;
-
         element.style.color = success ? "#52765A" : "#B64B5B";
-
     }
 
     function clearErrors(form) {
@@ -159,7 +137,6 @@ document.addEventListener("DOMContentLoaded", () => {
         form.querySelectorAll(".form-message").forEach(message => {
             message.textContent = "";
         });
-
     }
 
     function showError(elementId, message) {
@@ -169,61 +146,104 @@ document.addEventListener("DOMContentLoaded", () => {
         if (element) {
             element.textContent = message;
         }
-
     }
 
     function validEmail(email) {
-
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
     }
 
-    function continueToCheckout(user, rememberMe = true) {
+    // Read API error messages safely
+    async function readResponse(response) {
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || data.error || "Something went wrong."
+            );
+        }
+
+        return data;
+    }
+
+    // Save the login session
+    function saveSession(data, rememberMe = true) {
+
+        const storage = rememberMe ? localStorage : sessionStorage;
+        const otherStorage = rememberMe ? sessionStorage : localStorage;
 
         const session = {
-            name: user.name,
-            email: user.email,
+            token: data.token,
+            user: {
+                id: data.user.id,
+                name: data.user.name,
+                email: data.user.email
+            },
             loggedIn: true
         };
 
-        if (rememberMe) {
+        // Remove any old session from the other storage
+        otherStorage.removeItem("gouri_auth");
+        storage.setItem("gouri_auth", JSON.stringify(session));
+    }
 
-            localStorage.setItem(
-                "gouri_current_user",
-                JSON.stringify(session)
-            );
 
-            sessionStorage.removeItem("gouri_current_user");
+    // Get the currently saved user session
+    function getSavedSession() {
+        const session =
+            localStorage.getItem("gouri_auth") ||
+            sessionStorage.getItem("gouri_auth");
 
-        } else {
-
-            sessionStorage.setItem(
-                "gouri_current_user",
-                JSON.stringify(session)
-            );
-
-            localStorage.removeItem("gouri_current_user");
-
+        if (!session) {
+            return null;
         }
 
-        showMessage(
-            "loginMessage",
-            (new URLSearchParams(location.search).get("redirect") === "checkout" ? "Welcome back! Redirecting to checkout..." : "Welcome back! Redirecting to the store..."),
-            true
-        );
+        try {
+            return JSON.parse(session);
+        } catch (error) {
+            console.error("Invalid saved session:", error);
+            return null;
+        }
+    }
+
+
+    // Redirect after successful authentication
+    function continueToCheckout() {
+
+        const redirect =
+            new URLSearchParams(location.search).get("redirect");
+
+        const destination = redirect === "checkout"
+            ? "../checkout/checkout.html"
+            : "../home/index.html";
+
+        const message = redirect === "checkout"
+            ? "Welcome! Redirecting to checkout..."
+            : "Welcome! Redirecting to the store...";
+
+        showMessage("loginMessage", message, true);
 
         setTimeout(() => {
-            window.location.href = new URLSearchParams(location.search).get("redirect") === "checkout" ? "../checkout/checkout.html" : "../home/index.html";
+            window.location.href = destination;
         }, 1000);
+    }
 
+    // Prevent multiple submissions
+    function setFormLoading(form, loading) {
+
+        const button = form.querySelector('[type="submit"]');
+
+        if (!button) return;
+
+        button.disabled = loading;
     }
 
 
     // -------------------------------------
-    // 5. Register Form
+    // 6. Register Form - Backend API
     // -------------------------------------
 
-    registerForm.addEventListener("submit", event => {
+    registerForm.addEventListener("submit", async event => {
 
         event.preventDefault();
 
@@ -238,121 +258,129 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const password = document.getElementById("registerPassword").value;
 
-        const confirmPassword = document.getElementById("confirmPassword").value;
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
 
-        const acceptTerms = document.getElementById("acceptTerms").checked;
+        const acceptTerms =
+            document.getElementById("acceptTerms").checked;
 
         let hasError = false;
 
         if (name.length < 3) {
-
             showError("registerNameError", "Please enter your full name.");
-
             hasError = true;
-
         }
 
         if (!validEmail(email)) {
-
-            showError(
-                "registerEmailError",
-                "Please enter a valid email address."
-            );
-
+            showError("registerEmailError", "Please enter a valid email address.");
             hasError = true;
-
         }
 
         const phoneDigits = phone.replace(/\D/g, "");
 
         if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-
-            showError(
-                "registerPhoneError",
-                "Please enter a valid phone number."
-            );
-
+            showError("registerPhoneError", "Please enter a valid phone number.");
             hasError = true;
-
         }
 
         if (password.length < 8) {
-
-            showError(
-                "registerPasswordError",
-                "Password must be at least 8 characters."
-            );
-
+            showError("registerPasswordError", "Password must be at least 8 characters.");
             hasError = true;
-
         }
 
         if (confirmPassword !== password) {
-
-            showError(
-                "confirmPasswordError",
-                "Passwords do not match."
-            );
-
+            showError("confirmPasswordError", "Passwords do not match.");
             hasError = true;
-
         }
 
         if (!acceptTerms) {
-
-            showMessage(
-                "registerMessage",
-                "Please accept the Terms & Conditions."
-            );
-
+            showMessage("registerMessage", "Please accept the Terms & Conditions.");
             hasError = true;
-
         }
 
         if (hasError) return;
 
-        const users = getUsers();
+        setFormLoading(registerForm, true);
 
-        const existingUser = users.find(user => user.email === email);
+        try {
 
-        if (existingUser) {
+            // Create account in MongoDB
+ 
+            const registerResponse = await fetch(`${API_URL}/register`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name,
+                    email,
+                    phone,
+                    password
+                })
+            });
 
-            showError(
-                "registerEmailError",
-                "An account with this email already exists."
+
+            const registerData = await readResponse(registerResponse);
+
+            showMessage(
+                "registerMessage",
+                registerData.message || "Account created successfully!",
+                true
             );
 
-            return;
+            // Automatically log in after registration
+            const loginResponse = await fetch(`${API_URL}/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+            });
 
+            const loginData = await readResponse(loginResponse);
+
+            if (!loginData.token || !loginData.user) {
+                throw new Error("Account created, but automatic login failed. Please log in.");
+            }
+
+            // Keep the existing Remember Me behavior
+            const rememberMe = document.getElementById("rememberMe").checked;
+
+            saveSession(loginData, rememberMe);
+
+            showMessage(
+                "registerMessage",
+                "Your GOURI account has been created successfully!",
+                true
+            );
+
+            setTimeout(() => {
+                continueToCheckout();
+            }, 1000);
+
+        } catch (error) {
+
+            if (error.message.toLowerCase().includes("email")) {
+                showError("registerEmailError", error.message);
+            } else {
+                showMessage("registerMessage", error.message);
+            }
+
+        } finally {
+
+            setFormLoading(registerForm, false);
         }
-
-        const newUser = {
-            name: name,
-            email: email,
-            phone: phone,
-            password: password
-        };
-
-        users.push(newUser);
-
-        saveUsers(users);
-
-        showMessage(
-            "registerMessage",
-            "Your GOURI account has been created successfully!",
-            true
-        );
-
-        continueToCheckout(newUser);
-
     });
 
 
     // -------------------------------------
-    // 6. Login Form
+    // 7. Login Form - Backend API
     // -------------------------------------
 
-    loginForm.addEventListener("submit", event => {
+    loginForm.addEventListener("submit", async event => {
 
         event.preventDefault();
 
@@ -368,53 +396,55 @@ document.addEventListener("DOMContentLoaded", () => {
         let hasError = false;
 
         if (!validEmail(email)) {
-
-            showError(
-                "loginEmailError",
-                "Please enter a valid email address."
-            );
-
+            showError("loginEmailError", "Please enter a valid email address.");
             hasError = true;
-
         }
 
         if (!password) {
-
-            showError(
-                "loginPasswordError",
-                "Please enter your password."
-            );
-
+            showError("loginPasswordError", "Please enter your password.");
             hasError = true;
-
         }
 
         if (hasError) return;
 
-        const users = getUsers();
+        setFormLoading(loginForm, true);
 
-        const user = users.find(
-            item => item.email === email && item.password === password
-        );
+        try {
 
-        if (!user) {
+            const response = await fetch(`${API_URL}/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+            });
 
-            showMessage(
-                "loginMessage",
-                "Incorrect email or password. Please try again."
-            );
+            const data = await readResponse(response);
 
-            return;
+            if (!data.token || !data.user) {
+                throw new Error("Invalid login response from server.");
+            }
 
+            saveSession(data, rememberMe);
+
+            continueToCheckout();
+
+        } catch (error) {
+
+            showMessage("loginMessage", error.message);
+
+        } finally {
+
+            setFormLoading(loginForm, false);
         }
-
-        continueToCheckout(user, rememberMe);
-
     });
 
 
     // -------------------------------------
-    // 7. Forgot Password
+    // 8. Forgot Password
     // -------------------------------------
 
     forgotPasswordBtn.addEventListener("click", () => {
@@ -430,63 +460,25 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
             return;
-
         }
 
-        const userExists = getUsers().some(
-            user => user.email === email
+        showMessage(
+            "loginMessage",
+            "Password reset is not available yet. Please contact support."
         );
-
-        if (userExists) {
-
-            alert(
-                "Your account was found!\n\n" +
-                "Password reset is a demo feature and requires a backend to send a real reset email."
-            );
-
-        } else {
-
-            showMessage(
-                "loginMessage",
-                "No account was found with this email address."
-            );
-
-        }
-
     });
 
 
+    
     // -------------------------------------
-    // 8. Social Login Demo
+    // 10. Dark / Light Mode
     // -------------------------------------
-
-    googleAuth.addEventListener("click", () => {
-
-        alert(
-            "Google Authentication will be available when a backend is connected."
-        );
-
-    });
-
-    appleAuth.addEventListener("click", () => {
-
-        alert(
-            "Apple Authentication will be available when a backend is connected."
-        );
-
-    });
-
-
-    // -------------------------------------
-    // 9. Dark / Light Mode
-    // -------------------------------------
-
-    const themeButton = document.getElementById("themeToggle");
-
 
     function applyTheme(theme) {
 
         document.documentElement.setAttribute("data-theme", theme);
+
+        if (!themeButton) return;
 
         themeButton.setAttribute(
             "aria-label",
@@ -499,45 +491,43 @@ document.addEventListener("DOMContentLoaded", () => {
             theme === "dark"
                 ? "Switch to Light Mode"
                 : "Switch to Dark Mode";
-
     }
-
 
     const savedTheme = localStorage.getItem("gouri_theme") || "light";
 
     applyTheme(savedTheme);
 
-
     window.addEventListener("storage", event => {
 
         if (event.key === "gouri_theme" && event.newValue) {
-
             applyTheme(event.newValue);
-
         }
-
     });
 
+    if (themeButton) {
 
-    themeButton.addEventListener("click", () => {
+        themeButton.addEventListener("click", () => {
 
-        const currentTheme =
-            document.documentElement.getAttribute("data-theme");
+            const currentTheme =
+                document.documentElement.getAttribute("data-theme");
 
-        const newTheme =
-            currentTheme === "dark" ? "light" : "dark";
+            const newTheme =
+                currentTheme === "dark" ? "light" : "dark";
 
-        localStorage.setItem("gouri_theme", newTheme);
+            localStorage.setItem("gouri_theme", newTheme);
 
-        applyTheme(newTheme);
-
-    });
+            applyTheme(newTheme);
+        });
+    }
 
 
     // -------------------------------------
-    // 10. Initial Page State
+    // 11. Initial Page State
     // -------------------------------------
 
     showPanel("login");
+    const savedSession = getSavedSession();
+
+console.log("Saved Session:", savedSession);
 
 });
