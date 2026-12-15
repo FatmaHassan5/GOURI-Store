@@ -4,32 +4,27 @@
    load more, wishlist, cart, light/dark theme (localStorage)
    ========================================================= */
 
-/* ---------- Product data (replace images with your own files) ---------- */
-const PRODUCTS = [
-  { id: 1,  name: 'Rose Glow Serum',        cat: 'Skincare',     price: 68,  old: 80,   rating: 4.9, reviews: 128, img: 'images/products/rose-glow-serum.jpg' },
-  { id: 2,  name: 'Hydrating Face Cream',   cat: 'Skincare',     price: 54,  old: null, rating: 4.8, reviews: 94,  img: 'images/products/hydrating-face-cream.jpg' },
-  { id: 3,  name: 'Gentle Daily Cleanser',  cat: 'Skincare',     price: 36,  old: null, rating: 4.7, reviews: 62,  img: 'images/products/gentle-daily-cleanser.jpg' },
-  { id: 4,  name: 'Daily Sun SPF 50',       cat: 'Skincare',     price: 42,  old: null, rating: 4.9, reviews: 81,  img: 'images/products/daily-sun-spf50.jpg' },
-  { id: 5,  name: 'Nourishing Hair Mask',   cat: 'Haircare',     price: 48,  old: null, rating: 4.6, reviews: 45,  img: 'images/products/nourishing-hair-mask.jpg' },
-  { id: 6,  name: 'Gouri Eau de Parfum',    cat: 'Fragrances',   price: 110, old: null, rating: 5.0, reviews: 39,  img: 'images/products/gouri-eau-de-parfum.jpg' },
-  { id: 7,  name: 'Argan Repair Shampoo',   cat: 'Haircare',     price: 29,  old: 34,   rating: 4.5, reviews: 52,  img: 'images/products/argan-shampoo.jpg' },
-  { id: 8,  name: 'Silk Hair Oil',          cat: 'Haircare',     price: 38,  old: null, rating: 4.7, reviews: 70,  img: 'images/products/silk-hair-oil.jpg' },
-  { id: 9,  name: 'Velvet Body Butter',     cat: 'Body Care',    price: 44,  old: null, rating: 4.8, reviews: 88,  img: 'images/products/velvet-body-butter.jpg' },
-  { id: 10, name: 'Rose Body Scrub',        cat: 'Body Care',    price: 32,  old: 40,   rating: 4.6, reviews: 57,  img: 'images/products/rose-body-scrub.jpg' },
-  { id: 11, name: 'Amber Night Perfume',    cat: 'Fragrances',   price: 96,  old: null, rating: 4.9, reviews: 33,  img: 'images/products/amber-night-perfume.jpg' },
-  { id: 12, name: 'Jade Facial Roller',     cat: 'Beauty Tools', price: 26,  old: null, rating: 4.4, reviews: 41,  img: 'images/products/jade-roller.jpg' },
-  { id: 13, name: 'Rose Quartz Gua Sha',    cat: 'Beauty Tools', price: 31,  old: null, rating: 4.7, reviews: 64,  img: 'images/products/gua-sha.jpg' },
-  { id: 14, name: 'Brightening Eye Cream',  cat: 'Skincare',     price: 58,  old: 65,   rating: 4.8, reviews: 76,  img: 'images/products/eye-cream.jpg' },
-  { id: 15, name: 'Botanical Hand Cream',   cat: 'Body Care',    price: 22,  old: null, rating: 4.5, reviews: 49,  img: 'images/products/hand-cream.jpg' },
-  { id: 16, name: 'Champagne Mist Parfum',  cat: 'Fragrances',   price: 125, old: null, rating: 4.9, reviews: 28,  img: 'images/products/champagne-mist.jpg' }
-];
+/* ---------- Products come from the API (GET /api/products) ---------- */
+const API = location.port === '5000' ? '/api' : 'http://localhost:5000/api';
+let PRODUCTS = [];            // filled by loadProducts()
+let loadState = 'loading';    // 'loading' | 'ready' | 'error'
+
+/* turn one API product into the shape the cards use */
+const fromApi = (p) => ({
+  id: String(p._id), name: p.name, cat: p.category, price: Number(p.price),
+  old: p.oldPrice || null, rating: Number(p.rating) || 0, reviews: Number(p.reviewsCount) || 0,
+  img: p.image || ''
+});
+/* image path from the database (relative paths are relative to the shop folder) */
+const imgSrc = (u) => u;
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const PAGE_SIZE = 6;
 
 /* ---------- Storage helpers ---------- */
 const store = {
   get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
-  set(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+  set(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch { } }
 };
 /* Shared data contract (same shape cart.js / wishlist.js / checkout.js read):
    item = { id, name, price, quantity, variant, image, category, brand }
@@ -40,7 +35,7 @@ const loadList = (key) => { const v = store.get(key, []); return Array.isArray(v
 const qtyOf = (i) => Math.floor(Number(i.quantity != null ? i.quantity : i.qty)) || 1;
 const toItem = (p) => ({
   id: String(p.id), name: p.name, price: p.price,
-  variant: '', image: '../shop/' + p.img, category: p.cat, brand: 'GOURI'
+  variant: '', image: (/^(https?:)?\/\//.test(p.img) || p.img.startsWith('/')) ? p.img : '../shop/' + p.img, category: p.cat, brand: 'GOURI'
 });
 let wishlist = loadList('gouri_wishlist');   // [{id, name, price, ...}]
 let cart = loadList('gouri_cart');           // [{id, name, price, quantity, ...}]
@@ -71,15 +66,15 @@ function getFiltered() {
   let list = PRODUCTS.filter((p) =>
     (state.cat === 'all' || p.cat === state.cat) &&
     (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)) &&
-    p.price <= state.maxPrice &&
+    (state.maxPrice >= 150 || p.price <= state.maxPrice) &&   // 150 = slider at max = no price limit
     (!state.onSale || p.old) &&
     (!state.topRated || p.rating >= 4.8)
   );
   switch (state.sort) {
-    case 'price-asc':  list.sort((a, b) => a.price - b.price); break;
+    case 'price-asc': list.sort((a, b) => a.price - b.price); break;
     case 'price-desc': list.sort((a, b) => b.price - a.price); break;
-    case 'rating':     list.sort((a, b) => b.rating - a.rating); break;
-    case 'name':       list.sort((a, b) => a.name.localeCompare(b.name)); break;
+    case 'rating': list.sort((a, b) => b.rating - a.rating); break;
+    case 'name': list.sort((a, b) => a.name.localeCompare(b.name)); break;
   }
   return list;
 }
@@ -89,22 +84,24 @@ function cardHTML(p) {
   const liked = inWish(p.id);
   const inCart = inBag(p.id);
   const off = p.old ? Math.round((1 - p.price / p.old) * 100) : 0;
+  const name = esc(p.name), cat = esc(p.cat);
+  const link = '../product_details/product-details.html?id=' + encodeURIComponent(p.id);
   return `
-  <article class="card" data-id="${p.id}">
+  <article class="card" data-id="${esc(p.id)}">
     <div class="card-media">
       ${off ? `<span class="tag-sale">-${off}%</span>` : ''}
       <div class="card-actions">
         <button class="round-btn wish ${liked ? 'on' : ''}" aria-label="${liked ? 'Remove from' : 'Add to'} wishlist" aria-pressed="${liked}">${ICON.heart}</button>
-        <a class="round-btn" href="../product_details/product-details.html?id=${p.id}" aria-label="View ${p.name}">${ICON.eye}</a>
+        <a class="round-btn" href="${link}" aria-label="View ${name}">${ICON.eye}</a>
       </div>
-      <a href="../product_details/product-details.html?id=${p.id}" tabindex="-1" aria-hidden="true" style="display:block;height:100%">
+      <a href="${link}" tabindex="-1" aria-hidden="true" style="display:block;height:100%">
         <span class="ph">GOURI</span>
-        <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.remove()">
+        <img src="${esc(imgSrc(p.img))}" alt="${name}" loading="lazy" onerror="this.remove()">
       </a>
     </div>
     <div class="card-body">
-      <span class="cat">${p.cat}</span>
-      <a class="name" href="../product_details/product-details.html?id=${p.id}" title="${p.name}">${p.name}</a>
+      <span class="cat">${cat}</span>
+      <a class="name" href="${link}" title="${name}">${name}</a>
       <div class="rating">${ICON.star}<b>${p.rating.toFixed(1)}</b> · (${p.reviews})</div>
       <div class="price-row">
         <span class="price">${money(p.price)}</span>
@@ -115,7 +112,21 @@ function cardHTML(p) {
   </article>`;
 }
 
+const EMPTY_TEXT = emptyMsg.textContent;
+
+function showMessage(text, withRetry) {
+  grid.innerHTML = '';
+  emptyMsg.innerHTML = esc(text) + (withRetry ? ' <button class="link-btn" id="retryBtn" type="button">Try again</button>' : '');
+  emptyMsg.hidden = false;
+  loadWrap.hidden = true;
+  resultCount.textContent = loadState === 'loading' ? 'Loading products…' : 'Products unavailable';
+  const r = $('retryBtn'); if (r) r.addEventListener('click', loadProducts);
+}
+
 function render() {
+  if (loadState === 'loading') return showMessage('Loading products…');
+  if (loadState === 'error') return showMessage('Could not load products. Please check that the server is running.', true);
+  emptyMsg.textContent = EMPTY_TEXT;
   const list = getFiltered();
   const shown = list.slice(0, state.visible);
   grid.innerHTML = shown.map(cardHTML).join('');
@@ -126,7 +137,7 @@ function render() {
   $('loadMore').hidden = done;
   loadNote.textContent = list.length
     ? (done ? `Showing all ${list.length} formulas curated for morning and evening rituals`
-            : `Showing ${shown.length} of ${list.length} formulas curated for morning and evening rituals`)
+      : `Showing ${shown.length} of ${list.length} formulas curated for morning and evening rituals`)
     : '';
   updateFilterDot();
 }
@@ -139,7 +150,7 @@ function updateCounts() {
   const w = $('wishCount'), c = $('cartCount');
   const cartQty = cart.reduce((s, i) => s + qtyOf(i), 0);
   w.textContent = wishlist.length; w.dataset.zero = wishlist.length ? '0' : '1';
-  c.textContent = cartQty;         c.dataset.zero = cartQty ? '0' : '1';
+  c.textContent = cartQty; c.dataset.zero = cartQty ? '0' : '1';
 }
 
 /* ---------- Toast ---------- */
@@ -178,7 +189,7 @@ function addToCart(id) {
 grid.addEventListener('click', (e) => {
   const card = e.target.closest('.card');
   if (!card) return;
-  const id = Number(card.dataset.id);
+  const id = card.dataset.id;
 
   if (e.target.closest('.wish')) {
     toggleWish(id);
@@ -201,7 +212,7 @@ $('pills').addEventListener('click', (e) => {
   document.querySelectorAll('.pill').forEach((p) => p.classList.remove('active'));
   pill.classList.add('active');
   state.cat = pill.dataset.cat; state.visible = PAGE_SIZE;
-  render();
+  loadProducts();
 });
 
 let searchTimer;
@@ -239,7 +250,7 @@ const _sj = $('searchJump'); if (_sj) _sj.addEventListener('click', () => { $('s
 $('themeToggle').addEventListener('click', () => {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('gouri_theme', next); } catch {}
+  try { localStorage.setItem('gouri_theme', next); } catch { }
 });
 
 /* keep counts in sync if another tab changes storage */
@@ -257,5 +268,22 @@ if (urlCat) {
   if (pill) { document.querySelector('.pill.active').classList.remove('active'); pill.classList.add('active'); state.cat = pill.dataset.cat; }
 }
 
+/* GET /api/products (+ ?category= when a category pill is selected) */
+async function loadProducts() {
+  loadState = 'loading'; render();
+  try {
+    const url = API + '/products' + (state.cat !== 'all' ? '?category=' + encodeURIComponent(state.cat) : '');
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    PRODUCTS = (json.data || []).map(fromApi);
+    loadState = 'ready';
+  } catch (err) {
+    console.error('Failed to load products:', err);
+    PRODUCTS = []; loadState = 'error';
+  }
+  render();
+}
+
 updateCounts();
-render();
+loadProducts();
