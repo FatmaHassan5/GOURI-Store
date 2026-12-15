@@ -51,93 +51,208 @@ for (var i = 0; i < faqItems.length; i++) {
 }
 
 
-/* ========== 3. Reviews (2 cards per page) ========== */
+/* ========== API ========== */
 
-var reviews = [
-  { name: "Mariam", city: "Alexandria", product: "CeraVe Hydrating Cleanser", text: "I like finding products from different trusted brands in one place. The product details made it easy to compare options before ordering." },
-  { name: "Nour", city: "Cairo", product: "Dove Body Love Lotion", text: "I found the Dove lotion I was looking for without having to visit more than one store. The order arrived carefully packed." },
-  { name: "Hana", city: "Giza", product: "The Ordinary Niacinamide", text: "I love that I can browse different brands in one place and keep my favorite products together in my wishlist." },
-  { name: "Salma", city: "Mansoura", product: "L’Oréal Paris Elvive Oil", text: "It was easy to find the hair oil I wanted, and the product details were clear before I added it to my cart." },
-  { name: "Farida", city: "Tanta", product: "Lattafa Yara Eau de Parfum", text: "I found a fragrance I had been searching for and could explore other options from different brands at the same time." },
-  { name: "Rawan", city: "Alexandria", product: "CeraVe Hydrating Cleanser", text: "The categories made browsing straightforward, and I could add products from more than one brand to the same cart." },
-  { name: "Yasmine", city: "Cairo", product: "Lattafa Yara Eau de Parfum", text: "I liked being able to explore a few fragrance options and find the one I wanted in one store." },
-  { name: "Laila", city: "Sharm El Sheikh", product: "Maybelline Sky High Mascara", text: "I found a product from a brand I already use, then discovered a few other beauty essentials to save for later." }
-];
+var API = "/api";
+// Live Server / file: the backend is on port 5000
+if (location.protocol === "file:" || location.port === "5500") {
+  API = "http://localhost:5000/api";
+}
+
+function getData(path) {
+  return fetch(API + path)
+    .then(function (response) {
+      if (!response.ok) throw new Error("Server answered " + response.status);
+      return response.json();
+    })
+    .then(function (body) {
+      return body.data;
+    });
+}
+
+function showStatus(box, message, retry) {
+  box.innerHTML = "";
+  var text = document.createElement("span");
+  text.textContent = message;
+  box.appendChild(text);
+
+  if (retry) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Try again";
+    button.onclick = retry;
+    box.appendChild(button);
+  }
+  box.hidden = false;
+}
+
+function hideStatus(box) {
+  box.innerHTML = "";
+  box.hidden = true;
+}
+
+
+/* ========== 3. Reviews (2 cards per page) ========== */
 
 var reviewRow = document.getElementById("reviewRow");
 var reviewDots = document.getElementById("reviewDots");
-var totalPages = reviews.length / 2;
+var reviewStatus = document.getElementById("reviewStatus");
+
+var reviews = [];
+var perPage = 2;
 var page = 0;
+
+function timeAgo(dateText) {
+  var seconds = (Date.now() - new Date(dateText).getTime()) / 1000;
+  if (isNaN(seconds)) return "";
+  var units = [
+    ["year", 31536000], ["month", 2592000], ["week", 604800],
+    ["day", 86400], ["hour", 3600], ["minute", 60]
+  ];
+  for (var i = 0; i < units.length; i++) {
+    var count = Math.floor(seconds / units[i][1]);
+    if (count >= 1) return count + " " + units[i][0] + (count > 1 ? "s" : "") + " ago";
+  }
+  return "Just now";
+}
+
+// builds one review card (add new review fields here)
+function buildReview(r) {
+  var card = document.createElement("div");
+  card.className = "review";
+
+  var avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = (r.reviewerName || "?").charAt(0).toUpperCase();
+
+  var name = document.createElement("h4");
+  name.textContent = r.reviewerName;
+
+  var where = document.createElement("div");
+  where.className = "where";
+  var parts = [];
+  if (r.city) parts.push(r.city);
+  if (r.productId && r.productId.name) parts.push("Bought " + r.productId.name);
+  where.textContent = parts.join(" · ");
+
+  var stars = document.createElement("div");
+  stars.className = "stars";
+  var filled = Math.max(0, Math.min(5, Math.round(Number(r.rating) || 0)));
+  stars.textContent = "★★★★★".slice(0, filled) + "☆☆☆☆☆".slice(0, 5 - filled);
+  var date = document.createElement("small");
+  date.textContent = timeAgo(r.createdAt);
+  stars.appendChild(date);
+
+  var words = document.createElement("p");
+  words.className = "words";
+  words.textContent = r.comment;
+
+  var quote = document.createElement("div");
+  quote.className = "quote";
+  quote.textContent = "“";
+
+  card.append(avatar, name, where, stars, words, quote);
+  return card;
+}
 
 function showReviews() {
   reviewRow.innerHTML = "";
-
-  for (var i = page * 2; i < page * 2 + 2; i++) {
-    var r = reviews[i];
-    reviewRow.innerHTML +=
-      '<div class="review">' +
-        '<div class="avatar">' + r.name[0] + '</div>' +
-        '<h4>' + r.name + '</h4>' +
-        '<div class="where">' + r.city + ' · Bought ' + r.product + '</div>' +
-        '<div class="stars">★★★★★<small>2 weeks ago</small></div>' +
-        '<p class="words">' + r.text + '</p>' +
-        '<div class="quote">“</div>' +
-      '</div>';
+  var shown = reviews.slice(page * perPage, page * perPage + perPage);
+  for (var i = 0; i < shown.length; i++) {
+    reviewRow.appendChild(buildReview(shown[i]));
   }
 
   var dots = reviewDots.children;
   for (var d = 0; d < dots.length; d++) {
     dots[d].classList.remove("active");
   }
-  dots[page].classList.add("active");
+  if (dots[page]) dots[page].classList.add("active");
 }
 
-// one dot for each page
-for (var p = 0; p < totalPages; p++) {
-  var dot = document.createElement("button");
-  dot.setAttribute("aria-label", "Page " + (p + 1));
-  dot.dataset.page = p;
-  dot.onclick = function () {
-    page = Number(this.dataset.page);
-    showReviews();
-  };
-  reviewDots.appendChild(dot);
+function buildDots() {
+  reviewDots.innerHTML = "";
+  var totalPages = Math.ceil(reviews.length / perPage);
+  if (totalPages < 2) return;
+
+  for (var p = 0; p < totalPages; p++) {
+    var dot = document.createElement("button");
+    dot.setAttribute("aria-label", "Page " + (p + 1));
+    dot.dataset.page = p;
+    dot.onclick = function () {
+      page = Number(this.dataset.page);
+      showReviews();
+    };
+    reviewDots.appendChild(dot);
+  }
 }
 
-document.getElementById("nextReview").onclick = function () {
-  page = page + 1;
-  if (page == totalPages) { page = 0; }
+function turnPage(step) {
+  var totalPages = Math.ceil(reviews.length / perPage);
+  if (totalPages < 2) return;
+  page = (page + step + totalPages) % totalPages;
   showReviews();
-};
+}
 
-document.getElementById("prevReview").onclick = function () {
-  page = page - 1;
-  if (page < 0) { page = totalPages - 1; }
-  showReviews();
-};
+document.getElementById("nextReview").onclick = function () { turnPage(1); };
+document.getElementById("prevReview").onclick = function () { turnPage(-1); };
 
-showReviews();
+function loadReviews() {
+  showStatus(reviewStatus, "Loading reviews...");
+
+  getData("/reviews")
+    .then(function (list) {
+      reviews = list;
+      page = 0;
+
+      if (reviews.length == 0) {
+        showStatus(reviewStatus, "No reviews yet. Be the first to share your experience!");
+        reviewRow.innerHTML = "";
+        reviewDots.innerHTML = "";
+        return;
+      }
+      hideStatus(reviewStatus);
+      buildDots();
+      showReviews();
+    })
+    .catch(function () {
+      showStatus(reviewStatus, "We could not load the reviews right now.", loadReviews);
+    });
+}
+
+loadReviews();
 
 
-/* ========== 4. Featured products (list is in products.js) ========== */
+/* ========== 4. Featured products ========== */
 
-// the three pictures: left, middle and right
 var leftPic = document.querySelector(".slide.left");
 var middlePic = document.querySelector(".slide.center");
 var rightPic = document.querySelector(".slide.right");
+var slidesStatus = document.getElementById("slidesStatus");
 
-// number of the product shown in the middle
+var products = [];
 var middle = 0;
+
+var NO_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' +
+  '<rect width="400" height="300" fill="#e8d6cc"/>' +
+  '<text x="200" y="155" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#8d6e63">Image coming soon</text>' +
+  '</svg>'
+);
+
+// product images are saved from the frontend folder, this page is one folder deeper
+function imageForInnerPage(image) {
+  if (!image) return NO_IMAGE;
+  if (/^(https?:|data:|\.\.\/)/i.test(image)) return image;
+  return "../" + image;
+}
 
 function showSlide(picture, product) {
   picture.onerror = function () {
-    picture.classList.add("image-unavailable");
-    picture.removeAttribute("src");
-    picture.alt = product.brand + " — " + product.name;
+    picture.onerror = null;
+    picture.src = NO_IMAGE;
   };
-  picture.classList.remove("image-unavailable");
-  picture.src = product.image;
-  picture.alt = product.brand + " " + product.name;
+  picture.src = imageForInnerPage(product.image);
+  picture.alt = product.name;
 }
 
 function showProducts() {
@@ -148,22 +263,50 @@ function showProducts() {
 
   var p = products[middle];
   document.getElementById("slideTitle").textContent = p.name;
-  document.getElementById("pickAvatar").src = p.avatar;
-  document.getElementById("pickBy").textContent = p.brand + " · " + p.pickedBy + "’s pick";
-  document.getElementById("pickMeta").textContent = p.variant;
-  document.getElementById("pickPrice").textContent = "EGP " + p.price.toLocaleString();
+  document.getElementById("pickBy").textContent = p.category;
+
+  var meta = "";
+  if (p.rating > 0) {
+    meta = "★ " + Number(p.rating).toFixed(1);
+    if (p.reviewsCount > 0) meta = meta + " · " + p.reviewsCount + " reviews";
+  }
+  document.getElementById("pickMeta").textContent = meta;
+  document.getElementById("pickPrice").textContent = "EGP " + Number(p.price).toLocaleString();
   showHeart();
 }
 
-// click the left or right picture to move to the next product
 leftPic.onclick = function () {
+  if (products.length == 0) return;
   middle = (middle - 1 + products.length) % products.length;
   showProducts();
 };
 rightPic.onclick = function () {
+  if (products.length == 0) return;
   middle = (middle + 1) % products.length;
   showProducts();
 };
+
+function loadProducts() {
+  showStatus(slidesStatus, "Loading products...");
+
+  getData("/products")
+    .then(function (list) {
+      products = list;
+      middle = 0;
+
+      if (products.length == 0) {
+        showStatus(slidesStatus, "No products are available yet.");
+        return;
+      }
+      hideStatus(slidesStatus);
+      showProducts();
+    })
+    .catch(function () {
+      showStatus(slidesStatus, "We could not load the products right now.", loadProducts);
+    });
+}
+
+loadProducts();
 
 
 /* ========== 5. Cart and wishlist (saved in localStorage) ========== */
@@ -172,12 +315,6 @@ function getList(key) {
   var text = localStorage.getItem(key);
   if (text == null) return [];
   try { return JSON.parse(text) || []; } catch (error) { return []; }
-}
-
-// Product photos may be hosted URLs or local project assets. Cart pages live one folder deeper.
-function imageForInnerPage(image) {
-  if (/^(https?:|data:|\.\.\/)/i.test(image)) return image;
-  return "../" + image;
 }
 
 function showMessage(message) {
@@ -201,53 +338,59 @@ function isInWishlist(id) {
 
 function showHeart() {
   var heart = document.getElementById("pickWish");
-  if (isInWishlist(products[middle].id)) {
+  if (isInWishlist(products[middle]._id)) {
     heart.classList.add("on");
   } else {
     heart.classList.remove("on");
   }
 }
 
+function updateBadges() {
+  if (window.GouriShell) GouriShell.refresh();
+}
+
 document.getElementById("pickAdd").onclick = function () {
+  if (products.length == 0) return;
   var p = products[middle];
   var cart = getList("gouri_cart");
   var found = false;
 
   for (var i = 0; i < cart.length; i++) {
-    if (cart[i].id == p.id) {
+    if (cart[i].id == p._id) {
       cart[i].quantity = cart[i].quantity + 1;
       found = true;
     }
   }
   if (found == false) {
-    cart.push({ id: p.id, name: p.name, variant: p.variant, image: imageForInnerPage(p.image),
-                price: p.price, quantity: 1, category: p.category, brand: p.brand });
+    cart.push({ id: p._id, name: p.name, variant: p.category, image: imageForInnerPage(p.image),
+                price: p.price, quantity: 1, category: p.category, brand: p.brand || "" });
   }
 
   localStorage.setItem("gouri_cart", JSON.stringify(cart));
+  updateBadges();
   showMessage(p.name + " added to your cart");
 };
 
 document.getElementById("pickWish").onclick = function () {
+  if (products.length == 0) return;
   var p = products[middle];
   var list = getList("gouri_wishlist");
 
-  if (isInWishlist(p.id)) {
+  if (isInWishlist(p._id)) {
     var rest = [];
     for (var i = 0; i < list.length; i++) {
-      if (list[i].id != p.id) {
+      if (list[i].id != p._id) {
         rest.push(list[i]);
       }
     }
     list = rest;
     showMessage("Removed from your wishlist");
   } else {
-    list.push({ id: p.id, name: p.name, variant: p.variant, image: imageForInnerPage(p.image), price: p.price, brand: p.brand });
+    list.push({ id: p._id, name: p.name, variant: p.category, image: imageForInnerPage(p.image), price: p.price, brand: p.brand || "" });
     showMessage("Saved to your wishlist");
   }
 
   localStorage.setItem("gouri_wishlist", JSON.stringify(list));
+  updateBadges();
   showHeart();
 };
-
-showProducts();

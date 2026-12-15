@@ -192,6 +192,8 @@
       </div>
     </div>
 
+    <!-- loading / error / empty message (filled by home.js) -->
+    <div class="status status-reviews" id="reviewStatus" hidden></div>
     <div class="review-row" id="reviewRow"></div>
     <div class="dots" id="reviewDots"></div>
   </section>
@@ -206,17 +208,19 @@
       <div class="line"></div>
       <span class="bar"></span>
 
+      <!-- loading / error / empty message (filled by home.js) -->
+      <div class="status status-slides" id="slidesStatus" hidden></div>
+
       <div class="slides" id="slides">
-        <img class="slide left" src="" alt="Previous featured product" >
-        <img class="slide center" src="" alt="Featured beauty product">
-        <img class="slide right" src="" alt="Next featured product" >
+        <img class="slide left" alt="Previous featured product">
+        <img class="slide center" alt="Featured beauty product">
+        <img class="slide right" alt="Next featured product">
       </div>
 
       <h3 class="slide-title" id="slideTitle"></h3>
       <h3 class="find">Find<br>Your Favorites</h3>
 
       <div class="pick">
-        <img id="pickAvatar" src="../images/avatar-julia.jpg" alt="GOURI team member">
         <div class="pick-text"><small id="pickBy"></small><span id="pickMeta"></span></div>
         <strong id="pickPrice"></strong>
         <button type="button" id="pickWish" aria-label="Save to wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
@@ -284,7 +288,6 @@
 <button type="button" class="gs-theme" id="themeToggle" aria-label="Switch theme" aria-pressed="false"><svg class="gs-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5V5M12 19v2.5M4.2 4.2 6 6M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></svg><svg class="gs-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg><span class="t-label gs-sr"></span></button>
 
 <script src="../shared/shell.js"></script>
-<script src="../shop/products.js"></script>
 <script src="home.js"></script>
 </body>
 </html>

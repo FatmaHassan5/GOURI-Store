@@ -352,6 +352,13 @@ h2 {
    RESPONSIVE — the desktop layout above is a fixed 1280px frame;
    below 1100px everything stacks and sizes itself.
    ============================================================ */
+/* loading / error messages */
+.status { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 14px; line-height: 22px; color: var(--soft-text); text-align: center; }
+.status[hidden] { display: none; }
+.status button { height: 34px; padding: 0 18px; background: var(--button); color: var(--button-text); font-size: 12px; font-weight: 500; border-radius: 2px; cursor: pointer; }
+.status-reviews { height: 230px; margin-top: 25px; background: var(--card); border-radius: 4px; }
+.status-slides { position: absolute; left: 416px; top: 150px; width: 624px; min-height: 60px; padding: 14px; background: var(--card); border-radius: 4px; z-index: 2; }
+
 @media (max-width: 1100px) {
   .page { width: 100%; max-width: 100%; overflow-x: hidden; }
 
@@ -395,6 +402,8 @@ h2 {
   .slide.center { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
   .pick { position: static; width: auto; height: auto; padding: 10px; flex-wrap: wrap; }
   .toast { left: 50%; top: auto; bottom: 20px; position: fixed; }
+  .status-reviews { height: auto; padding: 32px 16px; flex-wrap: wrap; }
+  .status-slides { position: static; width: auto; }
 
   .cta-wrap { height: auto; padding: 32px 24px; }
   .cta { width: auto; height: auto; padding: 28px 24px; flex-direction: column; align-items: flex-start; gap: 20px; }
