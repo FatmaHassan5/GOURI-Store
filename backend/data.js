@@ -16,10 +16,31 @@ const rows = [
 ['Botanical Hand Cream', 'Body Care', 22, null, 4.5, 49, 'hand-cream'],
 ['Champagne Mist Parfum', 'Fragrances', 125, null, 4.9, 28, 'champagne-mist']
 ];
+const descriptions = {
+  'rose-glow-serum': 'Lightweight serum with rose extract for a fresh, glowing look.',
+  'hydrating-face-cream': 'Rich daily cream that keeps skin soft and moisturized.',
+  'gentle-daily-cleanser': 'Mild cleanser that removes dirt and makeup without dryness.',
+  'daily-sun-spf50': 'Daily sunscreen with SPF 50 and a light, non-greasy feel.',
+  'nourishing-hair-mask': 'Deep conditioning mask for soft, smooth, shiny hair.',
+  'gouri-eau-de-parfum': 'Signature floral eau de parfum with a long-lasting scent.',
+  'argan-shampoo': 'Argan oil shampoo that gently cleans and helps repair dry hair.',
+  'silk-hair-oil': 'Light hair oil that tames frizz and adds shine.',
+  'velvet-body-butter': 'Creamy body butter for all-day softness and hydration.',
+  'rose-body-scrub': 'Gentle rose scrub that smooths and refreshes your skin.',
+  'amber-night-perfume': 'Warm amber perfume with a deep, elegant evening scent.',
+  'jade-roller': 'Cooling jade roller for a relaxing facial massage.',
+  'gua-sha': 'Rose quartz gua sha for sculpting and relaxing facial massage.',
+  'eye-cream': 'Brightening eye cream that refreshes the delicate eye area.',
+  'hand-cream': 'Botanical hand cream that soothes and softens dry hands.',
+  'champagne-mist': 'Light, sparkling mist parfum with a fresh, festive scent.'
+};
+
 
 module.exports = rows.map(
-([name, category, price, oldPrice, rating, reviewsCount, file]) => ({
-name, category, price, oldPrice, rating, reviewsCount,
-image: `images/products/${file}.jpg`
-})
+  ([name, category, price, oldPrice, rating, reviewsCount, file]) => ({
+    name, category, price, oldPrice, rating, reviewsCount,
+    image: `/frontend/images/products/${file}.jpg`,
+    description: descriptions[file] || ''
+  })
 );
+
