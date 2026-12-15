@@ -1,0 +1,9 @@
+.rv-item{padding:12px 0;border-top:1px solid var(--line,#E6E3DF)}.rv-item:first-child{border-top:0;padding-top:0}
+.rv-item header{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}.rv-item b{color:var(--ink,inherit)}
+.rv-item h4{margin:0 0 2px;font-size:13.5px;color:var(--ink,inherit)}.rv-item p{margin:0}.rv-date{font-size:12px;opacity:.7}
+.rv-empty{opacity:.75;margin:0 0 14px}
+.rv-form{display:grid;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line,#E6E3DF)}
+.rv-form h4{margin:0;font-size:14px;color:var(--ink,inherit)}
+.rv-form input,.rv-form select,.rv-form textarea{font:inherit;font-size:13px;padding:9px 11px;border:1px solid var(--line,#E6E3DF);border-radius:8px;background:var(--card,#fff);color:var(--ink,inherit)}
+.rv-form button{font:inherit;font-weight:600;padding:10px;border-radius:8px;border:0;background:var(--gold,#F2A62E);color:#1C1C1C;cursor:pointer}
+.rv-form button:disabled{opacity:.6}.rv-msg{margin:0;font-size:13px}.rv-msg.err{color:#c0392b}.rv-msg.ok{color:#2e7d32}
