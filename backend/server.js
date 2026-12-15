@@ -22,8 +22,6 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-// ===== API routes go here =====
-
 // Unknown API route
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Route not found' });
