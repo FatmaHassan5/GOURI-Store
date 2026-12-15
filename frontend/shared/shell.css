@@ -1,0 +1,58 @@
+/* ============================================================
+   GOURI shared shell — one header, one theme button, one badge style.
+   Palette + fonts come from the Home page (gold #F2A62E, Libre Caslon
+   Condensed for headings, Inter for text). Include on EVERY page.
+   ============================================================ */
+:root {
+  --gs-bg: #f7f7f7;
+  --gs-text: #1c1c1c;
+  --gs-gold: #f2a62e;
+  --gs-gold-text: #8a5200;
+  --gs-line: #dcdcdc;
+  --gs-button: #1c1c1c;
+  --gs-button-text: #ffffff;
+  --gs-head-font: 'Libre Caslon Condensed', Georgia, serif;
+  --gs-body-font: 'Inter', Arial, sans-serif;
+}
+:root[data-theme="dark"] {
+  --gs-bg: #23262e;
+  --gs-text: #ffffff;
+  --gs-gold: #ddb05c;
+  --gs-gold-text: #ddb05c;
+  --gs-line: #3b3f48;
+  --gs-button: #fdffff;
+  --gs-button-text: #23262e;
+}
+
+/* ---------- Solid header (all pages except the Home/Cart hero) ---------- */
+.gs-nav { position: sticky; top: 0; z-index: 60; background: var(--gs-bg); color: var(--gs-text); border-bottom: 1px solid var(--gs-line); font-family: var(--gs-body-font); }
+.gs-nav__inner { max-width: 1280px; margin: 0 auto; height: 96px; padding: 0 60px; display: flex; align-items: center; }
+.gs-logo { font-family: var(--gs-head-font); font-size: 28px; letter-spacing: .06em; color: var(--gs-text); text-decoration: none; }
+.gs-links { display: flex; gap: 48px; margin-left: 140px; font-family: var(--gs-head-font); font-size: 15px; }
+.gs-links a { color: var(--gs-text); text-decoration: none; display: inline-flex; align-items: center; transition: color .2s; }
+.gs-links a:hover, .gs-links a[aria-current="page"] { color: var(--gs-gold-text); }
+
+/* ---------- Badges (also used inside the Home/Cart hero nav) ---------- */
+.gs-badge { min-width: 16px; height: 16px; margin-left: 6px; padding: 0 4px; border-radius: 8px; background: var(--gs-gold); color: #1c1c1c; font-family: var(--gs-body-font); font-size: 10px; font-weight: 700; display: inline-grid; place-items: center; }
+.gs-badge[hidden] { display: none; }
+
+/* ---------- Login button: square 2px corners everywhere ---------- */
+.gs-login { margin-left: auto; width: 100px; height: 42px; display: flex; align-items: center; justify-content: center; background: var(--gs-button); color: var(--gs-button-text); font-family: var(--gs-body-font); font-size: 12px; font-weight: 500; border-radius: 2px; text-decoration: none; transition: transform .15s, opacity .2s; }
+.gs-login:hover { opacity: .85; }
+.gs-login:active { transform: scale(.96); }
+
+/* ---------- Theme toggle: one floating round button ---------- */
+.gs-theme { position: fixed; right: 20px; bottom: 20px; z-index: 50; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: #23262e; box-shadow: 0 2px 12px rgba(0,0,0,.3); cursor: pointer; padding: 0; transition: transform .15s; }
+.gs-theme:hover { transform: translateY(-1px); }
+.gs-theme svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.gs-theme .gs-moon { display: none; }
+:root[data-theme="dark"] .gs-theme .gs-sun { display: none; }
+:root[data-theme="dark"] .gs-theme .gs-moon { display: block; }
+.gs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .gs-nav__inner { height: auto; padding: 12px 20px; flex-wrap: wrap; gap: 10px 16px; }
+  .gs-logo { font-size: 24px; }
+  .gs-links { order: 3; width: 100%; margin-left: 0; gap: 26px; overflow-x: auto; white-space: nowrap; }
+  .gs-login { width: 84px; height: 36px; }
+}

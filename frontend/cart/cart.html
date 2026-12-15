@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cart | GOURI</title>
+  <script>try { if (localStorage.getItem("gouri_theme") == "dark") { document.documentElement.setAttribute("data-theme", "dark"); } } catch (e) { }</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Caslon+Condensed:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="cart.css">
+<link rel="stylesheet" href="../shared/shell.css">
+</head>
+
+<body>
+
+  <div class="page">
+
+    <section class="hero" id="top">
+      <img class="hero-img" src="../images/girls_img.png" alt="">
+      <div class="hero-shade"></div>
+
+      <header class="nav">
+        <a href="../home/index.html" class="nav-logo">GOURI</a>
+        <nav class="nav-links">
+          <a href="../home/index.html">Home</a>
+          <a href="../shop/shop.html">Shop</a>
+          <a href="../wishlist/wishlist.html">Wishlist <span class="gs-badge" data-badge="wish" id="wishCount" hidden>0</span></a>
+          <a href="cart.html" class="active" aria-current="page">Cart <span class="gs-badge" data-badge="cart" id="cartCount"
+              hidden>0</span></a>
+          <a href="../home/index.html#contact">Contact</a>
+        </nav>
+        <a href="../auth/login.html" class="nav-button">Login</a>
+      </header>
+
+      <h1 class="hero-title">My Shopping Cart</h1>
+      <p class="hero-text" id="subtitle">Your cart is empty</p>
+    </section>
+
+    <main class="main">
+      <div class="main-head">
+        <div>
+          <span class="label">Your Order</span>
+          <h2>Products From Different Brands, One Checkout</h2>
+        </div>
+        <button class="text-btn" id="emptyBagBtn" type="button">Empty cart</button>
+      </div>
+
+      <div class="layout" id="cartLayout">
+        <div class="col-main">
+          <section class="box offer" id="offerCard">
+            <div class="offer-head">
+              <span class="offer-title">Free Gift With Your Order</span>
+              <span class="offer-away" id="offerAway"></span>
+            </div>
+            <p class="offer-text" id="offerText"></p>
+            <div class="progress">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+          </section>
+
+          <section id="cartItems" class="items" aria-live="polite"></section>
+
+          <section class="box empty" id="emptyState" hidden>
+            <h2>Your cart is empty</h2>
+            <p>Explore products from the brands you know and love.</p>
+            <a href="../shop/shop.html" class="primary-btn">Explore All Products</a>
+          </section>
+        </div>
+
+        <aside class="col-side">
+          <section class="box">
+            <label class="promo-label" for="promoInput">Promo code <span id="promoState"></span></label>
+            <form class="promo-form" id="promoForm" autocomplete="off">
+              <input id="promoInput" type="text" placeholder="Enter your code">
+              <button type="submit" class="dark-btn" id="promoBtn">Apply</button>
+            </form>
+            <div class="promo-msg" id="promoMsg" hidden></div>
+          </section>
+
+          <section class="box summary">
+            <h2>Order Summary</h2>
+            <dl>
+              <div class="row">
+                <dt>Subtotal</dt>
+                <dd id="sumSubtotal">EGP 0</dd>
+              </div>
+              <div class="row promo-row" id="sumPromoRow" hidden>
+                <dt>Discount (<span id="sumCode"></span>)</dt>
+                <dd id="sumDiscount"></dd>
+              </div>
+              <div class="row">
+                <dt>Delivery</dt>
+                <dd id="sumShipping"></dd>
+              </div>
+              <div class="row">
+                <dt>Estimated tax</dt>
+                <dd id="sumTax">EGP 0</dd>
+              </div>
+            </dl>
+            <div class="total"><span>Total</span><strong id="sumTotal">EGP 0</strong></div>
+          </section>
+
+          <button class="primary-btn block" id="checkoutBtn" type="button">Proceed to Checkout</button>
+          <a href="../shop/shop.html" class="continue">← Continue shopping</a>
+          <p class="note">Cash on delivery · Delivery across Egypt</p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="footer" id="contact">
+      <div class="footer-top">
+        <a href="../home/index.html" class="footer-logo">GOURI</a>
+        <ul class="footer-col">
+          <li><a href="../home/index.html">Home</a></li>
+          <li><a href="../home/index.html#about">About</a></li>
+          <li><a href="../home/index.html#categories">Categories</a></li>
+        </ul>
+        <ul class="footer-col">
+          <li><a href="../home/index.html#features">Features</a></li>
+          <li><a href="../home/index.html#collections">Featured Products</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+        <ul class="footer-col info">
+          <li><strong>Contact Info</strong></li>
+          <li><svg viewBox="0 0 24 24">
+              <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z" />
+            </svg>+20 100 000 0000</li>
+          <li><svg viewBox="0 0 24 24">
+              <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>Alexandria, Egypt</li>
+        </ul>
+        <ul class="footer-col">
+          <li><a href="mailto:hello@gouri-beauty.com">hello@gouri-beauty.com</a></li>
+          <li><a href="mailto:support@gouri-beauty.com">support@gouri-beauty.com</a></li>
+          <li><a href="mailto:orders@gouri-beauty.com">orders@gouri-beauty.com</a></li>
+        </ul>
+      </div>
+      <div class="bar-bottom">
+        <span>© 2026 GOURI. All Rights Reserved.</span>
+        <div class="social">
+          <a href="#" aria-label="LinkedIn"><b>in</b></a>
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24">
+              <rect x="4" y="4" width="16" height="16" rx="5" />
+              <circle cx="12" cy="12" r="3.5" />
+              <circle cx="17" cy="7" r="0.6" />
+            </svg></a>
+          <a href="#" aria-label="Facebook"><b>f</b></a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <button type="button" class="gs-theme" id="themeToggle" aria-label="Switch theme" aria-pressed="false"><svg class="gs-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5V5M12 19v2.5M4.2 4.2 6 6M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></svg><svg class="gs-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg><span class="t-label gs-sr"></span></button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../shared/shell.js"></script>
+<script src="cart.js"></script>
+</body>
+
+</html>
