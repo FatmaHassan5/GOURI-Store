@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Products | GOURI</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('gouri_theme')||'light';}catch(e){}</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Condensed:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/shell.css">
+  <link rel="stylesheet" href="manage.css">
+</head>
+<body>
+<header class="gs-nav"><div class="gs-nav__inner"><a href="../home/index.html" class="gs-logo">GOURI</a><nav class="gs-links" aria-label="Main"><a href="../home/index.html">Home</a><a href="../shop/shop.html">Shop</a><a href="../wishlist/wishlist.html">Wishlist<span class="gs-badge" data-badge="wish" hidden>0</span></a><a href="../cart/cart.html">Cart<span class="gs-badge" data-badge="cart" hidden>0</span></a><a href="../home/index.html#contact">Contact</a></nav><a href="../auth/login.html" class="gs-login">Login</a></div></header>
+<button type="button" class="gs-theme" id="themeToggle" aria-label="Toggle theme"><svg class="gs-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5V5M12 19v2.5M4.2 4.2 6 6M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></svg><svg class="gs-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></button>
+
+<main class="mg">
+  <h1>Manage Products</h1>
+  <p class="sub">Add, edit or delete products. Changes are saved in the database.</p>
+
+  <section class="card">
+    <h2 id="formTitle">Add a product</h2>
+    <form id="productForm" novalidate>
+      <label>Name<input id="fName" required></label>
+      <label>Category<select id="fCategory" required>
+        <option value="">Choose…</option><option>Skincare</option><option>Haircare</option><option>Fragrances</option><option>Body Care</option><option>Beauty Tools</option></select></label>
+      <label>Price ($)<input id="fPrice" type="number" step="0.01" min="0" required></label>
+      <label>Old price ($) <small>optional</small><input id="fOld" type="number" step="0.01" min="0"></label>
+      <label class="wide">Image path or URL<input id="fImage" placeholder="images/products/rose-glow-serum.jpg" required></label>
+      <label class="wide">Description<textarea id="fDesc" rows="3"></textarea></label>
+      <p class="err wide" id="formError" role="alert" hidden></p>
+      <div class="wide actions"><button class="btn" id="saveBtn" type="submit">Add product</button><button class="btn ghost" id="cancelBtn" type="button" hidden>Cancel edit</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="bar"><h2>All products <span id="count"></span></h2>
+      <select id="filterCat" aria-label="Filter by category"><option value="">All categories</option><option>Skincare</option><option>Haircare</option><option>Fragrances</option><option>Body Care</option><option>Beauty Tools</option></select></div>
+    <div class="tbl"><table><thead><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../shared/shell.js"></script>
+<script src="manage.js"></script>
+</body>
+</html>
