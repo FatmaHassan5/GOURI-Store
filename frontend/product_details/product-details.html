@@ -98,10 +98,10 @@
                 <div class="price-box">
                     <div class="price-main">
                         <span class="price-now" id="priceNow">EGP 0</span>
-                        <span class="price-old" id="priceOld">EGP 80</span>
-                        <span class="save-badge" id="saveBadge">Save EGP 12</span>
+                        <span class="price-old" id="priceOld" hidden></span>
+                        <span class="save-badge" id="saveBadge" hidden></span>
                     </div>
-                    <span class="ships"><i class="ships-dot"></i>Ships in 24h</span>
+                    <span class="ships"><i class="ships-dot"></i><span id="shipsText"></span></span>
                 </div>
 
                 <!-- Benefits -->
@@ -128,28 +128,6 @@
                     </li>
                 </ul>
 
-                <!-- Size -->
-                <div class="size" id="sizeBox">
-                    <div class="size-head">
-                        <span class="label">Select ritual volume</span>
-                        <span class="size-note" id="sizeNote">30ml / 1.0 fl oz</span>
-                    </div>
-                    <div class="size-options" id="sizeOptions" role="radiogroup" aria-label="Volume">
-                        <button type="button" class="size-btn active" role="radio" aria-checked="true" data-size="30"
-                            data-extra="0">
-                            <svg viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9" />
-                                <path d="m8 12 3 3 5-6" />
-                            </svg>
-                            30ml Ritual
-                        </button>
-                        <button type="button" class="size-btn" role="radio" aria-checked="false" data-size="50"
-                            data-extra="24">
-                            50ml Reserve <small>+EGP 24</small>
-                        </button>
-                    </div>
-                </div>
-
                 <!-- Buy row -->
                 <div class="buy">
                     <div class="qty" aria-label="Quantity">
@@ -162,7 +140,7 @@
                             <path d="M6 8h12l-1 12.5a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5L6 8Z" />
                             <path d="M9 8V6a3 3 0 0 1 6 0v2" />
                         </svg>
-                        <span>Add to Bag • <b id="addPrice">EGP 68</b></span>
+                        <span>Add to Bag • <b id="addPrice">EGP 0</b></span>
                     </button>
                     <button type="button" class="wish-btn" id="wishBtn" aria-label="Save to wishlist"
                         aria-pressed="false">
@@ -268,6 +246,7 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script src="../shared/shell.js"></script>
+    <script src="../shared/settings.js"></script>
     <script src="../wishlist/wishlist.js"></script>
     <script src="../reviews/reviews.js"></script>
     <script src="product-details.js"></script>

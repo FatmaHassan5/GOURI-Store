@@ -67,7 +67,7 @@
   --radius-md: 16px;
   --radius-lg: 22px;
   --radius-pill: 999px;
-  --max-width: 1180px;
+  --max-width: 1280px;
 
   /* Motion */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);

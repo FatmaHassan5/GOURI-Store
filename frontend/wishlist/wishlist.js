@@ -24,13 +24,10 @@
         cartKey: "gouri_cart",
         discountKey: "gouri_discount",
         themeKey: "gouri_theme",
-        maxQty: 10, // same as cart.js
-        // Same promo rule as cart.js, so the saved discount stays correct when the bag grows.
-        promoCodes: { ELEGANCE20: { type: "percent", value: 10 } },
+        maxQty: 1, // replaced by the value from GET /api/settings when the page loads
     };
 
     const $ = (id) => document.getElementById(id);
-    const round2 = (n) => Math.round(n * 100) / 100;
     const money = (n) => "EGP " + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
     const esc = (s) =>
         String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -110,11 +107,11 @@
     function syncDiscount(cart) {
         const d = readJSON(CONFIG.discountKey, null);
         if (!d || !d.code) return;
-        const rule = CONFIG.promoCodes[String(d.code).toUpperCase()];
-        if (!rule) return;
         const subtotal = cart.reduce((s, i) => s + Number(i.price) * qtyOf(i), 0);
-        const amount = rule.type === "percent" ? round2((subtotal * rule.value) / 100) : Math.min(rule.value, subtotal);
-        writeJSON(CONFIG.discountKey, { code: String(d.code).toUpperCase(), amount: amount });
+        GouriSettings.promo(d.code).then(function (rule) {
+            if (!rule) return;
+            writeJSON(CONFIG.discountKey, { code: String(d.code).toUpperCase(), amount: GouriSettings.discountAmount(rule, subtotal) });
+        }).catch(function () { /* the cart page checks the code again */ });
     }
 
     // Returns "added" | "increased" | "maxed"
@@ -299,6 +296,14 @@
 
     /* ---------------- INIT ---------------- */
     render();
+    // max quantity comes from the API; saved prices are refreshed from the database
+    GouriSettings.load().then(function (rules) {
+        CONFIG.maxQty = rules.maxQty;
+        return GouriSettings.refreshItems(getWishlist());
+    }).then(function (list) {
+        writeJSON(CONFIG.wishlistKey, list);
+        render();
+    }).catch(function () { /* offline: keep the saved list */ });
     window.addEventListener("storage", function (e) {
         if (e.key === null || [CONFIG.wishlistKey, CONFIG.cartKey, CONFIG.themeKey].indexOf(e.key) !== -1) {
             if (e.key === CONFIG.themeKey && (e.newValue === "dark" || e.newValue === "light")) applyTheme(e.newValue, false);

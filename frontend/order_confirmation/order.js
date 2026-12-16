@@ -18,11 +18,12 @@
   if (!order) { window.location.replace('../shop/shop.html'); return; }
 
   const qty = (i) => Number(i.quantity) || 1;
-  const subtotal = order.items.reduce((s, i) => s + (Number(i.price) || 0) * qty(i), 0);
+  // Every amount was calculated by checkout.js and saved with the order
   const t = order.totals || {};
+  const subtotal = t.subtotal != null ? Number(t.subtotal) : order.items.reduce((s, i) => s + (Number(i.price) || 0) * qty(i), 0);
   const discount = Number(t.discountAmount) || 0;
-  const delivery = t.delivery != null ? Number(t.delivery) : (subtotal >= 1500 ? 0 : 60);
-  const tax = t.tax != null ? Number(t.tax) : Math.round(Math.max(subtotal - discount, 0) * 0.14 * 100) / 100;
+  const delivery = Number(t.delivery) || 0;
+  const tax = Number(t.tax) || 0;
   const total = t.total != null ? Number(t.total) : Math.max(subtotal - discount, 0) + delivery + tax;
   const c = order.customer || {};
 
@@ -42,6 +43,12 @@
   $('custAddr').innerHTML = [c.address, [c.city, c.postalCode].filter(Boolean).join(', '), 'Egypt'].filter(Boolean).map(esc).join('<br>');
   $('custPhone').textContent = c.phone || '—';
   if (c.email) $('guideEmail').textContent = 'A copy of your order was sent to ' + c.email + '.';
+
+  /* delivery and dispatch estimates come from the API (GET /api/settings) */
+  GouriSettings.load().then((s) => {
+    $('deliveryDays').textContent = s.deliveryDays + ' Business Days';
+    $('dispatchTime').textContent = 'Within ' + s.dispatchHours + ' hours';
+  }).catch(() => {});
 
   /* cart badge in the navigation bar */
   try {

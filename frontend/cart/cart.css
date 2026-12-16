@@ -18,7 +18,7 @@ button { font-family: inherit; cursor: pointer; border: 0; background: none; col
 button:disabled { opacity: .45; cursor: not-allowed; }
 svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 h2 { font-family: var(--heading-font); font-size: 26px; line-height: 31px; text-transform: capitalize; }
-.page { width: 100%; }
+.page { width: 1280px; max-width: 100%; margin: 0 auto; }
 .label { display: block; font-size: 13px; letter-spacing: .14em; color: var(--gold); margin-bottom: 12px; }
 
 /* hero + nav */

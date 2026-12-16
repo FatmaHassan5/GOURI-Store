@@ -55,7 +55,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
   border-bottom: 1px solid var(--border);
 }
 .header-inner {
-  max-width: 1240px; margin: 0 auto; height: 64px;
+  max-width: 1280px; margin: 0 auto; height: 64px;
   padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
 .brand { display: flex; align-items: center; gap: 14px; }
@@ -86,7 +86,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 [data-theme="dark"] .i-moon { display: block; }
 
 /* ---------- Page content ---------- */
-.shop { max-width: 1240px; margin: 0 auto; padding: 20px 20px 40px; }
+.shop { max-width: 1280px; margin: 0 auto; padding: 20px 20px 40px; }
 .breadcrumb { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: flex; gap: 8px; }
 .breadcrumb b { color: var(--gold); font-weight: 500; }
 .shop-title { font-family: var(--font-head); font-weight: 400; font-size: 32px; line-height: 1.2; margin: 16px 0 8px; }
@@ -219,11 +219,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round
 
 /* ---------- Footer ---------- */
 .site-footer { display: none; border-top: 1px solid var(--border); padding: 40px 20px 24px; }
-.foot-inner { max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; gap: 24px; }
+.foot-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; gap: 24px; }
 .foot-inner p { color: var(--muted); font-size: 14px; margin-top: 6px; }
 .foot-links { display: flex; gap: 28px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
 .foot-links a:hover { color: var(--gold); }
-.copy { max-width: 1240px; margin: 28px auto 0; color: var(--muted); font-size: 12px; }
+.copy { max-width: 1280px; margin: 28px auto 0; color: var(--muted); font-size: 12px; }
 
 /* ---------- Mobile bottom nav ---------- */
 .bottom-nav {

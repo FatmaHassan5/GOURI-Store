@@ -43,7 +43,7 @@ const inWish = (id) => wishlist.some((i) => String(i.id) === String(id));
 const inBag = (id) => cart.some((i) => String(i.id) === String(id));
 
 /* ---------- State ---------- */
-const state = { cat: 'all', query: '', sort: 'featured', maxPrice: 150, onSale: false, topRated: false, visible: PAGE_SIZE };
+const state = { cat: 'all', query: '', sort: 'featured', maxPrice: null, onSale: false, topRated: false, visible: PAGE_SIZE };  // maxPrice null = no price limit
 
 /* ---------- DOM ---------- */
 const $ = (id) => document.getElementById(id);
@@ -66,7 +66,7 @@ function getFiltered() {
   let list = PRODUCTS.filter((p) =>
     (state.cat === 'all' || p.cat === state.cat) &&
     (!q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q)) &&
-    (state.maxPrice >= 150 || p.price <= state.maxPrice) &&   // 150 = slider at max = no price limit
+    (state.maxPrice === null || p.price <= state.maxPrice) &&
     (!state.onSale || p.old) &&
     (!state.topRated || p.rating >= 4.8)
   );
@@ -143,7 +143,7 @@ function render() {
 }
 
 function updateFilterDot() {
-  $('filterDot').hidden = !(state.maxPrice < 150 || state.onSale || state.topRated);
+  $('filterDot').hidden = !(state.maxPrice !== null || state.onSale || state.topRated);
 }
 
 function updateCounts() {
@@ -230,15 +230,16 @@ $('filterBtn').addEventListener('click', (e) => {
 });
 
 $('maxPrice').addEventListener('input', (e) => {
-  state.maxPrice = Number(e.target.value);
-  $('maxPriceVal').textContent = money(state.maxPrice);
+  const slider = e.target;
+  state.maxPrice = Number(slider.value) >= Number(slider.max) ? null : Number(slider.value);
+  $('maxPriceVal').textContent = state.maxPrice === null ? 'No limit' : money(state.maxPrice);
   state.visible = PAGE_SIZE; render();
 });
 $('onSale').addEventListener('change', (e) => { state.onSale = e.target.checked; state.visible = PAGE_SIZE; render(); });
 $('topRated').addEventListener('change', (e) => { state.topRated = e.target.checked; state.visible = PAGE_SIZE; render(); });
 $('clearFilters').addEventListener('click', () => {
-  state.maxPrice = 150; state.onSale = false; state.topRated = false; state.visible = PAGE_SIZE;
-  $('maxPrice').value = 150; $('maxPriceVal').textContent = money(150);
+  state.maxPrice = null; state.onSale = false; state.topRated = false; state.visible = PAGE_SIZE;
+  $('maxPrice').value = $('maxPrice').max; $('maxPriceVal').textContent = 'No limit';
   $('onSale').checked = false; $('topRated').checked = false;
   render();
 });
@@ -268,6 +269,19 @@ if (urlCat) {
   if (pill) { document.querySelector('.pill.active').classList.remove('active'); pill.classList.add('active'); state.cat = pill.dataset.cat; }
 }
 
+/* The price slider goes from the cheapest to the most expensive product in the database */
+function setupPriceSlider() {
+  const slider = $('maxPrice');
+  if (!PRODUCTS.length) return;
+  const prices = PRODUCTS.map((p) => p.price);
+  slider.min = Math.floor(Math.min(...prices) / 10) * 10;
+  slider.max = Math.ceil(Math.max(...prices) / 10) * 10;
+  slider.step = 10;
+  if (state.maxPrice !== null && state.maxPrice >= Number(slider.max)) state.maxPrice = null;
+  slider.value = state.maxPrice === null ? slider.max : state.maxPrice;
+  $('maxPriceVal').textContent = state.maxPrice === null ? 'No limit' : money(state.maxPrice);
+}
+
 /* GET /api/products (+ ?category= when a category pill is selected) */
 async function loadProducts() {
   loadState = 'loading'; render();
@@ -277,6 +291,7 @@ async function loadProducts() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
     PRODUCTS = (json.data || []).map(fromApi);
+    setupPriceSlider();
     loadState = 'ready';
   } catch (err) {
     console.error('Failed to load products:', err);

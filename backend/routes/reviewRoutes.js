@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const Review = require('../models/Review');
 const Product = require('../models/Product');
 
+const protect = require('../middleware/authMiddleware');
+
 const router = express.Router();
 
 // GET /api/reviews - all reviews (optional: ?productId=<id>)
@@ -25,7 +27,7 @@ router.get('/', async (req, res, next) => {
 });
 
 // POST /api/reviews - add a review for a product
-router.post('/', async (req, res, next) => {
+router.post('/', protect, async (req, res, next) => {
   try {
     const body = req.body;
 
@@ -70,6 +72,16 @@ router.post('/', async (req, res, next) => {
       title: title || '',
       comment
     });
+
+    // keep the product's rating and reviews count in step with its reviews
+    const [stats] = await Review.aggregate([
+      { $match: { productId: product._id } },
+      { $group: { _id: null, avg: { $avg: '$rating' }, count: { $sum: 1 } } }
+    ]);
+    await Product.updateOne(
+      { _id: product._id },
+      { rating: Math.round(stats.avg * 10) / 10, reviewsCount: stats.count }
+    );
 
     res.status(201).json({ data: review });
   } catch (error) {
