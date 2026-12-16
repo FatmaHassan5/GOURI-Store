@@ -181,11 +181,20 @@ Routes that require login expect the header `Authorization: Bearer <token>`.
 |---|---|---|
 | Home | ![Home, light](screenshots/home-light.png) | ![Home, dark](screenshots/home-dark.png) |
 | Home (categories) | ![Categories, light](screenshots/home-light-2.png) | ![Categories, dark](screenshots/home-dark-2.png) |
-| Home (features) | ![Categories, light](screenshots/home-light-3.png) | ![Categories, dark](screenshots/home-dark-3.png) |
+| Home (features) | ![Features, light](screenshots/home-light-3.png) | ![Features, dark](screenshots/home-dark-3.png) |
 | Shop | ![Shop, light](screenshots/shop-light.png) | ![Shop, dark](screenshots/shop-dark.png) |
 | Shop (products)| ![Shop, light](screenshots/shop-light-2.png) | ![Shop, dark](screenshots/shop-dark-2.png) |
 | Product details | ![Product details, light](screenshots/product-light.png) | ![Product details, dark](screenshots/product-dark.png) |
 | Product details (Pairings) | ![Product details, light](screenshots/product-light-2.png) | ![Product details, dark](screenshots/product-dark-2.png) |
 | Cart | ![Cart, light](screenshots/cart-light.png) | ![Cart, dark](screenshots/cart-dark.png) |
+| Cart (order) | ![Cart, light](screenshots/cart-light-2.png) | ![Cart, dark](screenshots/cart-dark-2.png) |
+| Wishlist | ![Wishlist, light](screenshots/wishlist-light.png) | ![Wishlist, dark](screenshots/wishlist-dark.png) |
+| Wishlist (items) | ![Wishlist, light](screenshots/wishlist-light-2.png) | ![Wishlist, dark](screenshots/wishlist-dark-2.png) |
+| Checkout | ![Checkout, light](screenshots/checkout-light.png) | ![Checkout](screenshots/checkout-dark.png) |
+| Checkout (Details) | ![Checkout, light](screenshots/checkout-light-2.png) | ![Checkout](screenshots/checkout-dark-2.png) |
+| Order Confirmation | ![Order, light](screenshots/order-light.png) | ![Order](screenshots/order-dark.png) |
+| Order Confirmation (Details) | ![Order, light](screenshots/order-light-2.png) | ![Order](screenshots/order-dark-2.png) |
+| Login & Register | ![Login, light](screenshots/login-light.png) | ![Login](screenshots/login-dark.png) |
+| Login & Register (Details) | ![Login, light](screenshots/login-light-2.png) | ![Login](screenshots/login-dark-2.png) |
 | Manage | ![Manage, light](screenshots/manage-light.png) | ![Manage, dark](screenshots/manage-dark.png) |
 | Manage (All Products)| ![Manage, light](screenshots/manage-light-2.png) | ![Manage, dark](screenshots/manage-dark-2.png) |
