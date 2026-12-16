@@ -1,66 +1,144 @@
 # GOURI Store
 
-> **Idea:** GOURI is a beauty and self-care e-commerce store (skincare, haircare, body care, fragrances) with a soft "ritual" theme, light and dark modes, a product catalog, wishlist, cart, checkout, reviews and user accounts.
+GOURI is a beauty and self-care e-commerce store for skincare, haircare, fragrances, body care and beauty tools. Visitors can browse and filter products, open a product's details, read and write reviews, save a wishlist, fill a cart, check out and create an account. A manage page adds, edits and deletes products. The store supports light and dark themes.
 
-## Team
+## Team members
 
-| Member | Name | ID | Contribution |
+| # | Full name | Student ID | Main contribution |
 |---|---|---|---|
-| 1 | _fill in_ | _fill in_ | Backend setup, README, `.env.example` |
-| 2 | _fill in_ | _fill in_ | Product model, seed data, images, descriptions |
-| 3 | _fill in_ | _fill in_ | User model, auth API (register / login / me), login page |
-| 4 | _fill in_ | _fill in_ | Products read API |
-| 5 | _fill in_ | _fill in_ | Products create / update API |
-| 6 | _fill in_ | _fill in_ | Reviews model and API |
-| 7 | _fill in_ | _fill in_ | Landing page |
-| 8 | _fill in_ | _fill in_ | Shop and product details pages |
+| 1 | Fatma Saber Mohamed | 2401244973 | Checkout Page, Backend Infrastructure and setup |
+| 2 | Menna Mohamed Shawky | 2401247054 | Product Details Page, Products Database |
+| 3 | Salsabel Osama | 2401249617 | Login & Register Page, Users Database, Authentication API, Login Integration |
+| 4 | Sama Sherif Mohamed | 2401241267 | Frontend Pages Integration, Products Read API, Backend API |
+| 5 | Fatma Hassan | 2401244308 | Order Confirmation Page, Products Create, Update API |
+| 6 | Fatma Mohamed Osman | 2401244602 | Wishlist Page, Delete Products, Reviews API |
+| 7 | Shahd Mohamed Farouk | 2401249123 | Landing Page, Landing Page Integration, Frontend Integration |
+| 8 | Nada Abdelkader Ali | 2401242274 | Cart Page, Listing & Details Frontend Integration |
+| 9 | Malak Mohamed Elfarash | 2401244686 | Shop Page, Manage Page, Reviews Frontend Integration |
 
 ## Tech stack
 
-- **Frontend:** HTML, CSS, vanilla JavaScript
-- **Backend:** Node.js, Express 5
-- **Database:** MongoDB with Mongoose
+**Front-end:** HTML, CSS and vanilla JavaScript, using `fetch()` to call the API.
+
+**Back-end:** Node.js, Express 5, MongoDB with Mongoose, JSON Web Tokens (`jsonwebtoken`) for authentication, `bcrypt` for password hashing, `cors` and `dotenv`.
+
+## Project structure
+
+```
+GOURI-Store/
+|-- backend/    server.js, config/, controllers/, middleware/, models/, routes/, data.js, seed.js
+`-- frontend/   HTML, CSS, JavaScript and images
+```
 
 ## How to run
 
-Requirements: Node.js 18+ and a running MongoDB (local or Atlas).
+### 1. Install
+
+- [Node.js](https://nodejs.org/) 20.19 or newer
+- [MongoDB Community Server](https://www.mongodb.com/try/download/community) running locally, or a MongoDB Atlas connection string
+
+### 2. Get the code
 
 ```bash
 git clone https://github.com/FatmaHassan5/GOURI-Store.git
 cd GOURI-Store/backend
-npm install
-cp .env.example .env     # then edit the values
-npm run seed             # loads the sample products
-npm run dev              # or: npm start
 ```
 
-Open http://localhost:5000 (the backend also serves the frontend).
+### 3. Set the environment variables
 
-## Environment variables
+Create a file named `.env` inside `backend/`:
 
-Defined in `backend/.env` (copy from `backend/.env.example`). Never commit `.env`.
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/gouri_store
+JWT_SECRET=replace_with_a_long_random_string
+```
 
-| Variable | Description | Example |
+| Variable | Required | Description |
 |---|---|---|
-| `PORT` | Server port | `5000` |
-| `MONGO_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/gouri_store` |
+| `PORT` | No (default `5000`) | Server port. Keep it at `5000`, because some pages call the API on that port. |
+| `MONGO_URI` | Yes | MongoDB connection string |
+| `JWT_SECRET` | Yes | Secret used to sign login tokens |
+
+### 4. Install, seed and start
+
+```bash
+npm install
+npm run seed
+npm run dev
+```
+
+Open <http://localhost:5000>. The back-end also serves the front-end.
+
+> `npm run seed` deletes the existing products and reviews, then loads the sample data.
+
+## Database collections
+
+| Collection | Purpose | Main fields |
+|---|---|---|
+| Products | Main collection shown in the store | `name`, `brand`, `category`, `price`, `oldPrice`, `rating`, `reviewsCount`, `image`, `description` |
+| Reviews | Created by visitors | `productId`, `reviewerName`, `rating`, `title`, `comment` |
+| Users | Accounts | `name`, `email`, `phone`, `password` (hashed) |
 
 ## API routes
 
+Base URL: `http://localhost:5000`
+
+### Products
+
 | Method | Route | Description |
 |---|---|---|
-| GET | `/api/health` | Server health check |
-| GET | `/api/products` | List products (supports `?category=`) |
-| GET | `/api/products/category/:category` | Products of one category (extra route) |
-| GET | `/api/products/:id` | Single product by Mongo `_id` |
-| POST | `/api/products` | Create a product |
-| PUT | `/api/products/:id` | Update a product |
-| DELETE | `/api/products/:id` | Delete a product |
-| GET | `/api/reviews` | List reviews |
-| POST | `/api/reviews` | Add a review |
+| GET | `/api/products` | List all products. Filter with `?category=` |
+| GET | `/api/products/featured` | Top-rated product of each category |
+| GET | `/api/products/category/:category` | List the products of one category |
+| GET | `/api/products/:id` | Get one product |
+| POST | `/api/products` | Add a product |
+| PUT | `/api/products/:id` | Edit a product |
+| DELETE | `/api/products/:id` | Delete a product and its reviews |
+
+### Reviews
+
+| Method | Route | Description |
+|---|---|---|
+| GET | `/api/reviews` | List all reviews. Filter with `?productId=` |
+| POST | `/api/reviews` | Add a review and update the product's rating (login required) |
+
+### Authentication
+
+| Method | Route | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Log in and receive a token |
+| GET | `/api/auth/me` | Get the logged-in user (login required) |
+
+Routes that require login expect the header `Authorization: Bearer <token>`.
+
+### Store data
+
+| Method | Route | Description |
+|---|---|---|
+| GET | `/api/settings` | Delivery, tax, gift and quantity rules |
+| GET | `/api/settings/promo/:code` | Check a promo code |
+| GET | `/api/categories` | Category names and images |
+| GET | `/api/health` | Check that the server is running |
+
+### Error codes
+
+| Code | Meaning |
+|---|---|
+| 400 | Missing or invalid data, or a wrong ID |
+| 401 | Missing or invalid login |
+| 404 | Item or route not found |
+| 500 | Server error |
 
 ## Screenshots
 
-| Light | Dark |
-|---|---|
-| _add screenshot_ | _add screenshot_ |
+| Page | Light | Dark |
+|---|---|---|
+| Home | ![Home, light](screenshots/home-light.png) | ![Home, dark](screenshots/home-dark.png) |
+| Home (categories) | ![Categories, light](screenshots/home-light-2.png) | ![Categories, dark](screenshots/home-dark-2.png) |
+| Home (features) | ![Categories, light](screenshots/home-light-3.png) | ![Categories, dark](screenshots/home-dark-3.png) |
+| Shop | ![Shop, light](screenshots/shop-light.png) | ![Shop, dark](screenshots/shop-dark.png) |
+| Product details | ![Product details, light](screenshots/product-light.png) | ![Product details, dark](screenshots/product-dark.png) |
+| Cart | ![Cart, light](screenshots/cart-light.png) | ![Cart, dark](screenshots/cart-dark.png) |
+| Manage | ![Manage, light](screenshots/manage-light.png) | ![Manage, dark](screenshots/manage-dark.png) |
