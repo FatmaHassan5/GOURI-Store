@@ -20,9 +20,7 @@ GOURI is a beauty and self-care e-commerce store for skincare, haircare, fragran
 
 **Front-end:** HTML, CSS and vanilla JavaScript, using `fetch()` to call the API.
 
-**Back-end:** Node.js, Express 5, MongoDB with Mongoose, JSON Web Tokens (`jsonwebtoken`) for authentication, `bcrypt` for password hashing, `cors` and `dotenv`.
-
-## Project structure
+**Back-end:** Node.js, Express 5, MongoDB with Mongoose, JSON Web Tokens (`jsonwebtoken`) for authentication, `bcrypt` for password hashing, `cors` and `.env`.
 
 ## Project structure
 
@@ -116,6 +114,29 @@ Open <http://localhost:5000>. The back-end also serves the front-end.
 
 > `npm run seed` deletes the existing products and reviews, then loads the sample data.
 
+## Pages
+
+After starting the server, open `http://localhost:5000` followed by the path.
+
+| Page | Path |
+|---|---|
+| Home | `/home/index.html` |
+| Shop | `/shop/shop.html` |
+| Product details | `/product_details/product-details.html?id=<productId>` |
+| Wishlist | `/wishlist/wishlist.html` |
+| Cart | `/cart/cart.html` |
+| Checkout | `/checkout/checkout.html` |
+| Order confirmation | `/order_confirmation/order-confirmation.html` |
+| Login / Register | `/auth/login.html` |
+| Manage products | `/manage/manage.html` |
+
+## Good to know
+
+- **Manage page:** add, edit and delete products. Changes are saved in MongoDB. It is open to anyone, with no admin login.
+- **Reviews:** you need to register and log in before posting one.
+- **Promo code:** `ELEGANCE20` gives 10% off.
+- **Orders:** orders are not saved in the database.
+
 ## Database collections
 
 | Collection | Purpose | Main fields |
@@ -180,16 +201,16 @@ Routes that require login expect the header `Authorization: Bearer <token>`.
 | Page | Light | Dark |
 |---|---|---|
 | Home | ![Home, light](screenshots/home-light.png) | ![Home, dark](screenshots/home-dark.png) |
-| Home (categories) | ![Categories, light](screenshots/home-light-2.png) | ![Categories, dark](screenshots/home-dark-2.png) |
-| Home (features) | ![Features, light](screenshots/home-light-3.png) | ![Features, dark](screenshots/home-dark-3.png) |
+| Home (Categories) | ![Categories, light](screenshots/home-light-2.png) | ![Categories, dark](screenshots/home-dark-2.png) |
+| Home (Features) | ![Features, light](screenshots/home-light-3.png) | ![Features, dark](screenshots/home-dark-3.png) |
 | Shop | ![Shop, light](screenshots/shop-light.png) | ![Shop, dark](screenshots/shop-dark.png) |
-| Shop (products)| ![Shop, light](screenshots/shop-light-2.png) | ![Shop, dark](screenshots/shop-dark-2.png) |
+| Shop (Products)| ![Shop, light](screenshots/shop-light-2.png) | ![Shop, dark](screenshots/shop-dark-2.png) |
 | Product details | ![Product details, light](screenshots/product-light.png) | ![Product details, dark](screenshots/product-dark.png) |
 | Product details (Pairings) | ![Product details, light](screenshots/product-light-2.png) | ![Product details, dark](screenshots/product-dark-2.png) |
 | Cart | ![Cart, light](screenshots/cart-light.png) | ![Cart, dark](screenshots/cart-dark.png) |
-| Cart (order) | ![Cart, light](screenshots/cart-light-2.png) | ![Cart, dark](screenshots/cart-dark-2.png) |
+| Cart (Order) | ![Cart, light](screenshots/cart-light-2.png) | ![Cart, dark](screenshots/cart-dark-2.png) |
 | Wishlist | ![Wishlist, light](screenshots/wishlist-light.png) | ![Wishlist, dark](screenshots/wishlist-dark.png) |
-| Wishlist (items) | ![Wishlist, light](screenshots/wishlist-light-2.png) | ![Wishlist, dark](screenshots/wishlist-dark-2.png) |
+| Wishlist (Items) | ![Wishlist, light](screenshots/wishlist-light-2.png) | ![Wishlist, dark](screenshots/wishlist-dark-2.png) |
 | Checkout | ![Checkout, light](screenshots/checkout-light.png) | ![Checkout](screenshots/checkout-dark.png) |
 | Checkout (Details) | ![Checkout, light](screenshots/checkout-light-2.png) | ![Checkout](screenshots/checkout-dark-2.png) |
 | Order Confirmation | ![Order, light](screenshots/order-light.png) | ![Order](screenshots/order-dark.png) |
