@@ -123,7 +123,7 @@ a {
 
 .auth-page {
     width: 100%;
-    max-width: 660px;
+    max-width: 612px;
     margin: 0 auto;
     padding: 30px 26px 35px;
 }
@@ -249,7 +249,7 @@ a {
 
 .auth-tab {
     flex: 1;
-    min-height: 66px;
+    min-height: 48px;
 
     display: flex;
     align-items: center;
@@ -341,7 +341,7 @@ a {
 
 .input-wrapper input {
     width: 100%;
-    height: 75px;
+    height: 48px;
 
     padding: 0 52px 0 24px;
 
@@ -432,7 +432,7 @@ a {
 
 .primary-button {
     width: 100%;
-    min-height: 76px;
+    min-height: 56px;
 
     display: flex;
     align-items: center;
@@ -687,7 +687,7 @@ a {
 }
 
 #registerPanel .input-wrapper input {
-    height: 65px;
+    height: 48px;
 }
 
 
@@ -713,7 +713,7 @@ a {
     }
 
     .input-wrapper input {
-        height: 72px;
+        height: 48px;
     }
 }
 
@@ -757,20 +757,20 @@ a {
     }
 
     .auth-tab {
-        min-height: 58px;
+        min-height: 44px;
         font-size: 12px;
         gap: 6px;
     }
 
     .input-wrapper input {
-        height: 62px;
+        height: 48px;
         padding-left: 17px;
         font-size: 13px;
         border-radius: 15px;
     }
 
     .primary-button {
-        min-height: 65px;
+        min-height: 52px;
         font-size: 13px;
     }
 
@@ -831,8 +831,18 @@ html[data-theme="dark"] .primary-button {
 }
 [hidden] { display: none !important; }
 
-/* Top navigation bar on the login page */
-.auth-topbar { display: flex; align-items: center; gap: 18px; padding: 18px 32px; font-family: 'Inter', Arial, sans-serif; }
-.auth-back { background: none; border: 1px solid var(--border, #cfcfcf); color: var(--text-primary, #1c1c1c); border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; }
-.auth-home { color: var(--text-primary, #1c1c1c); text-decoration: none; font-weight: 500; }
-.auth-back:hover, .auth-home:hover { color: var(--rosewood, #f2a62e); border-color: var(--rosewood, #f2a62e); }
+/* Stacked and compact, inside the same frame as the other pages */
+.auth-page { max-width: 612px; padding-top: 24px; padding-bottom: 24px; }
+.auth-header { margin-bottom: 20px; }
+.auth-header .auth-highlight { width: 96px; height: 96px; margin-bottom: 10px; }
+.brand-name { margin-bottom: 2px; }
+.auth-header h1 { margin-bottom: 2px; }
+.checkout-notice { margin-bottom: 16px; padding: 14px 18px; }
+.auth-tabs { margin-bottom: 20px; padding: 5px; }
+#loginForm, #registerForm { gap: 12px; }
+.form-group { gap: 6px; }
+.error-message:empty, .form-message:empty { display: none; }
+.gouri-promise { margin-top: 20px; padding: 12px 16px; }
+.promise-icon { width: 48px; height: 48px; }
+.promise-icon svg { width: 28px; height: 28px; }
+.auth-footer { margin-top: 16px; }
