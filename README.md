@@ -24,10 +24,54 @@ GOURI is a beauty and self-care e-commerce store for skincare, haircare, fragran
 
 ## Project structure
 
+## Project structure
+
 ```
 GOURI-Store/
-|-- backend/    server.js, config/, controllers/, middleware/, models/, routes/, data.js, seed.js
-`-- frontend/   HTML, CSS, JavaScript and images
+|-- backend/
+|   |-- config/
+|   |   |-- db.js                     # MongoDB connection
+|   |   `-- store.js                  # Delivery, tax, gift and promo rules
+|   |-- controllers/
+|   |   `-- authController.js         # Register, login and current user
+|   |-- middleware/
+|   |   `-- authMiddleware.js         # Checks the login token
+|   |-- models/
+|   |   |-- Product.js                # Product schema
+|   |   |-- Review.js                 # Review schema
+|   |   `-- User.js                   # User schema
+|   |-- routes/
+|   |   |-- authRoutes.js             # /api/auth
+|   |   |-- productReadRoutes.js      # GET products
+|   |   |-- productWriteRoutes.js     # POST and PUT products
+|   |   |-- productDeleteRoutes.js    # DELETE products
+|   |   |-- reviewRoutes.js           # /api/reviews
+|   |   `-- settingsRoutes.js         # /api/settings
+|   |-- tests/
+|   |   `-- review.model.test.js      # Review model test
+|   |-- .env.example                  # Sample environment variables
+|   |-- data.js                       # Sample products and reviews
+|   |-- seed.js                       # Loads the sample data
+|   |-- server.js                     # Express app entry point
+|   `-- package.json                  # Dependencies and scripts
+|
+|-- frontend/
+|   |-- home/                         # Landing page
+|   |-- shop/                         # Product listing and filters
+|   |-- product_details/              # Single product page
+|   |-- reviews/                      # Review script and styles
+|   |-- wishlist/                     # Saved products
+|   |-- cart/                         # Shopping cart
+|   |-- checkout/                     # Checkout page
+|   |-- order_confirmation/           # Order summary page
+|   |-- auth/                         # Login and registration
+|   |-- manage/                       # Add, edit and delete products
+|   |-- shared/                       # Styles and scripts used across pages
+|   `-- images/                       # Logo, page images and product photos
+|
+|-- screenshots/                      # Images used in this README
+|-- .gitignore
+`-- README.md
 ```
 
 ## How to run
