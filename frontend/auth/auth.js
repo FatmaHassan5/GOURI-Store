@@ -221,6 +221,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (redirect === "checkout") destination = "../checkout/checkout.html";
         else if (redirect === "back" && safeFrom) destination = safeFrom;
 
+        // The manager always goes to the Manage page
+        if (window.GouriAuth.isManager()) destination = "../manage/manage.html";
+
         showMessage("loginMessage", "Welcome! Redirecting...", true);
 
         setTimeout(() => {
@@ -231,6 +234,14 @@ document.addEventListener("DOMContentLoaded", () => {
     // Explain why the visitor was sent here
     if (new URLSearchParams(location.search).get("need") === "login") {
         showMessage("loginMessage", "Please log in or create an account to use the cart, wishlist and reviews.");
+    }
+
+    const need = new URLSearchParams(location.search).get("need");
+    if (need === "customer") {
+        showMessage("loginMessage", "Please sign in with a customer account.");
+    }
+    if (need === "manager") {
+        showMessage("loginMessage", "Please sign in with the manager account to open the Manage page.");
     }
 
     // Back button (top bar)
@@ -391,6 +402,96 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // -------------------------------------
+    // 8. Forgot Password
+    // -------------------------------------
+
+    // Reuses the sign-in form: adds a phone field and turns "password" into "new password"
+    let resetMode = false;
+
+    const passwordInput = document.getElementById("loginPassword");
+    const passwordGroup = passwordInput.closest(".form-group");
+    const passwordLabel = passwordGroup.querySelector("label");
+    const submitButton = loginForm.querySelector('[type="submit"]');
+    const submitHTML = submitButton.innerHTML;
+    const rememberRow = loginForm.querySelector(".remember-row");
+
+    const phoneGroup = document.createElement("div");
+    phoneGroup.className = "form-group";
+    phoneGroup.innerHTML = `
+        <label for="resetPhone">PHONE NUMBER</label>
+        <div class="input-wrapper">
+            <input type="tel" id="resetPhone" placeholder="The phone number you registered with" autocomplete="tel">
+        </div>`;
+
+    function setResetMode(on) {
+        resetMode = on;
+        clearErrors(loginForm);
+        passwordInput.value = "";
+
+        if (on) passwordGroup.before(phoneGroup);
+        else phoneGroup.remove();
+
+        passwordLabel.textContent = on ? "NEW PASSWORD" : "PASSWORD";
+        passwordInput.placeholder = on ? "At least 8 characters" : "Enter your password";
+        forgotPasswordBtn.textContent = on ? "Back to Sign In" : "Forgot Password?";
+        submitButton.innerHTML = on ? "RESET PASSWORD" : submitHTML;
+        rememberRow.style.display = on ? "none" : "";
+    }
+
+    forgotPasswordBtn.addEventListener("click", () => setResetMode(!resetMode));
+
+    // Runs before the normal sign-in handler while in reset mode
+    loginForm.addEventListener("submit", async event => {
+
+        if (!resetMode) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        clearErrors(loginForm);
+
+        const email = document.getElementById("loginEmail")
+            .value.trim().toLowerCase();
+        const phone = document.getElementById("resetPhone").value.trim();
+        const password = passwordInput.value;
+
+        if (!validEmail(email) || !phone || password.length < 8) {
+            showMessage(
+                "loginMessage",
+                "Enter your email, phone number and a new password (8+ characters)."
+            );
+            return;
+        }
+
+        setFormLoading(loginForm, true);
+
+        try {
+
+            const response = await fetch(`${API_URL}/reset-password`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email, phone, password })
+            });
+
+            const data = await readResponse(response);
+
+            setResetMode(false);
+            showMessage("loginMessage", data.message, true);
+
+        } catch (error) {
+
+            showMessage("loginMessage", error.message);
+
+        } finally {
+
+            setFormLoading(loginForm, false);
+        }
+    }, true);
+
+
+    
+    // -------------------------------------
     // 7. Login Form - Backend API
     // -------------------------------------
 
@@ -457,33 +558,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
-    // -------------------------------------
-    // 8. Forgot Password
-    // -------------------------------------
-
-    forgotPasswordBtn.addEventListener("click", () => {
-
-        const email = document.getElementById("loginEmail")
-            .value.trim().toLowerCase();
-
-        if (!validEmail(email)) {
-
-            showMessage(
-                "loginMessage",
-                "Please enter your email address first."
-            );
-
-            return;
-        }
-
-        showMessage(
-            "loginMessage",
-            "Password reset is not available yet. Please contact support."
-        );
-    });
-
-
-    
     // -------------------------------------
     // 10. Dark / Light Mode
     // -------------------------------------
