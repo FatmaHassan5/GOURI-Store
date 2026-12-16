@@ -31,7 +31,7 @@ GOURI-Store/
 |   |   ├── db.js                     # MongoDB connection
 |   |   └── store.js                  # Delivery, tax, gift and promo rules
 |   ├── controllers/
-|   |   └── authController.js         # Register, login and current user
+|   |   └── authController.js         # Register, login, current user, reset password
 |   ├── middleware/
 |   |   └── authMiddleware.js         # Checks the login token
 |   ├── models/
@@ -114,6 +114,18 @@ Open <http://localhost:5000>. The back-end also serves the front-end.
 
 > `npm run seed` deletes the existing products and reviews, then loads the sample data.
 
+## Manager account
+
+The Manage page is only for the manager. The manager is the account registered with this email (there is no role choice on the login page):
+
+| Email | Password |
+|---|---|
+| `manager@gouri.com` | `manager2026` |
+
+1. Open `/auth/login.html`, choose **Register**, and create an account with the email and password above (only once, the first time).
+2. Log in with the same email and password. You are taken to the Manage page, and a **Manage** link appears in the navbar.
+3. The manager cannot use the wishlist, cart, checkout or reviews. These buttons show a message and take the manager back to Manage. To shop as a customer, log out and log in with another account.
+
 ## Pages
 
 After starting the server, open `http://localhost:5000` followed by the path.
@@ -128,11 +140,13 @@ After starting the server, open `http://localhost:5000` followed by the path.
 | Checkout | `/checkout/checkout.html` |
 | Order confirmation | `/order_confirmation/order-confirmation.html` |
 | Login / Register | `/auth/login.html` |
-| Manage products | `/manage/manage.html` |
+| Manage products (manager only) | `/manage/manage.html` |
 
 ## Good to know
 
-- **Manage page:** add, edit and delete products. Changes are saved in MongoDB. It is open to anyone, with no admin login.
+- **Manage page:** add, edit and delete products. Changes are saved in MongoDB. Only the manager account can open it (see *Manager account*). This check is in the front-end only; the product API routes are not protected by a token.
+- **Forgot password:** on the login page, press *Forgot Password*, enter the registered email and phone number, and choose a new password. No email is sent.
+- **Cart and wishlist:** saved separately for each account in the browser (`localStorage`). Logging out and logging in with another account starts with an empty cart and wishlist, and logging back in restores the first account's items.
 - **Reviews:** you need to register and log in before posting one.
 - **Promo code:** `ELEGANCE20` gives 10% off.
 - **Orders:** orders are not saved in the database.
@@ -175,6 +189,7 @@ Base URL: `http://localhost:5000`
 | POST | `/api/auth/register` | Create an account |
 | POST | `/api/auth/login` | Log in and receive a token |
 | GET | `/api/auth/me` | Get the logged-in user (login required) |
+| POST | `/api/auth/reset-password` | Set a new password after checking the registered email and phone number |
 
 Routes that require login expect the header `Authorization: Bearer <token>`.
 
