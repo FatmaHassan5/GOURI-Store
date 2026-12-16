@@ -216,6 +216,5 @@ Routes that require login expect the header `Authorization: Bearer <token>`.
 | Order Confirmation | ![Order, light](screenshots/order-light.png) | ![Order](screenshots/order-dark.png) |
 | Order Confirmation (Details) | ![Order, light](screenshots/order-light-2.png) | ![Order](screenshots/order-dark-2.png) |
 | Login & Register | ![Login, light](screenshots/login-light.png) | ![Login](screenshots/login-dark.png) |
-| Login & Register (Details) | ![Login, light](screenshots/login-light-2.png) | ![Login](screenshots/login-dark-2.png) |
 | Manage | ![Manage, light](screenshots/manage-light.png) | ![Manage, dark](screenshots/manage-dark.png) |
 | Manage (All Products)| ![Manage, light](screenshots/manage-light-2.png) | ![Manage, dark](screenshots/manage-dark-2.png) |
