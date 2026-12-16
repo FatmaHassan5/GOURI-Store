@@ -39,7 +39,7 @@ const descriptions = {
 module.exports = rows.map(
   ([name, category, price, oldPrice, rating, reviewsCount, file]) => ({
     name, category, price, oldPrice, rating, reviewsCount,
-    image: `/frontend/images/products/${file}.jpg`,
+    image: `/images/products/${file}.jpg`,
     description: descriptions[file] || ''
   })
 );
