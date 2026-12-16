@@ -139,6 +139,9 @@ Routes that require login expect the header `Authorization: Bearer <token>`.
 | Home (categories) | ![Categories, light](screenshots/home-light-2.png) | ![Categories, dark](screenshots/home-dark-2.png) |
 | Home (features) | ![Categories, light](screenshots/home-light-3.png) | ![Categories, dark](screenshots/home-dark-3.png) |
 | Shop | ![Shop, light](screenshots/shop-light.png) | ![Shop, dark](screenshots/shop-dark.png) |
+| Shop (products)| ![Shop, light](screenshots/shop-light-2.png) | ![Shop, dark](screenshots/shop-dark-2.png) |
 | Product details | ![Product details, light](screenshots/product-light.png) | ![Product details, dark](screenshots/product-dark.png) |
+| Product details (Pairings) | ![Product details, light](screenshots/product-light-2.png) | ![Product details, dark](screenshots/product-dark-2.png) |
 | Cart | ![Cart, light](screenshots/cart-light.png) | ![Cart, dark](screenshots/cart-dark.png) |
 | Manage | ![Manage, light](screenshots/manage-light.png) | ![Manage, dark](screenshots/manage-dark.png) |
+| Manage (All Products)| ![Manage, light](screenshots/manage-light-2.png) | ![Manage, dark](screenshots/manage-dark-2.png) |
