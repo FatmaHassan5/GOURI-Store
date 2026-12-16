@@ -5,7 +5,7 @@ GOURI is a beauty and self-care e-commerce store for skincare, haircare, fragran
 ## Team members
 
 | # | Full name | Student ID | Main contribution |
-├──-├──-├──-├──-|
+|---|---|---|---|
 | 1 | Fatma Saber Mohamed | 2401244973 | Checkout Page, Backend Infrastructure and setup |
 | 2 | Menna Mohamed Shawky | 2401247054 | Product Details Page, Products Database |
 | 3 | Salsabel Osama | 2401249617 | Login & Register Page, Users Database, Authentication API, Login Integration |
@@ -97,7 +97,7 @@ JWT_SECRET=replace_with_a_long_random_string
 ```
 
 | Variable | Required | Description |
-├──-├──-├──-|
+|---|---|---|
 | `PORT` | No (default `5000`) | Server port. Keep it at `5000`, because some pages call the API on that port. |
 | `MONGO_URI` | Yes | MongoDB connection string |
 | `JWT_SECRET` | Yes | Secret used to sign login tokens |
@@ -119,7 +119,7 @@ Open <http://localhost:5000>. The back-end also serves the front-end.
 After starting the server, open `http://localhost:5000` followed by the path.
 
 | Page | Path |
-├──-├──-|
+|---|---|
 | Home | `/home/index.html` |
 | Shop | `/shop/shop.html` |
 | Product details | `/product_details/product-details.html?id=<productId>` |
@@ -140,7 +140,7 @@ After starting the server, open `http://localhost:5000` followed by the path.
 ## Database collections
 
 | Collection | Purpose | Main fields |
-├──-├──-├──-|
+|---|---|---|
 | Products | Main collection shown in the store | `name`, `brand`, `category`, `price`, `oldPrice`, `rating`, `reviewsCount`, `image`, `description` |
 | Reviews | Created by visitors | `productId`, `reviewerName`, `rating`, `title`, `comment` |
 | Users | Accounts | `name`, `email`, `phone`, `password` (hashed) |
@@ -152,7 +152,7 @@ Base URL: `http://localhost:5000`
 ### Products
 
 | Method | Route | Description |
-├──-├──-├──-|
+|---|---|---|
 | GET | `/api/products` | List all products. Filter with `?category=` |
 | GET | `/api/products/featured` | Top-rated product of each category |
 | GET | `/api/products/category/:category` | List the products of one category |
@@ -164,14 +164,14 @@ Base URL: `http://localhost:5000`
 ### Reviews
 
 | Method | Route | Description |
-├──-├──-├──-|
+|---|---|---|
 | GET | `/api/reviews` | List all reviews. Filter with `?productId=` |
 | POST | `/api/reviews` | Add a review and update the product's rating (login required) |
 
 ### Authentication
 
 | Method | Route | Description |
-├──-├──-├──-|
+|---|---|---|
 | POST | `/api/auth/register` | Create an account |
 | POST | `/api/auth/login` | Log in and receive a token |
 | GET | `/api/auth/me` | Get the logged-in user (login required) |
@@ -181,7 +181,7 @@ Routes that require login expect the header `Authorization: Bearer <token>`.
 ### Store data
 
 | Method | Route | Description |
-├──-├──-├──-|
+|---|---|---|
 | GET | `/api/settings` | Delivery, tax, gift and quantity rules |
 | GET | `/api/settings/promo/:code` | Check a promo code |
 | GET | `/api/categories` | Category names and images |
@@ -190,7 +190,7 @@ Routes that require login expect the header `Authorization: Bearer <token>`.
 ### Error codes
 
 | Code | Meaning |
-├──-├──-|
+|---|---|
 | 400 | Missing or invalid data, or a wrong ID |
 | 401 | Missing or invalid login |
 | 404 | Item or route not found |
@@ -199,7 +199,7 @@ Routes that require login expect the header `Authorization: Bearer <token>`.
 ## Screenshots
 
 | Page | Light | Dark |
-├──-├──-├──-|
+|---|---|---|
 | Home | ![Home, light](screenshots/home-light.png) | ![Home, dark](screenshots/home-dark.png) |
 | Home (Categories) | ![Categories, light](screenshots/home-light-2.png) | ![Categories, dark](screenshots/home-dark-2.png) |
 | Home (Features) | ![Features, light](screenshots/home-light-3.png) | ![Features, dark](screenshots/home-dark-3.png) |
