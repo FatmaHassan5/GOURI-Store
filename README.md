@@ -215,21 +215,21 @@ Routes that require login expect the header `Authorization: Bearer <token>`.
 
 | Page | Light | Dark |
 |---|---|---|
-| Home | ![Home, light](screenshots/home-light.png) | ![Home, dark](screenshots/home-dark.png) |
-| Home (Categories) | ![Categories, light](screenshots/home-light-2.png) | ![Categories, dark](screenshots/home-dark-2.png) |
-| Home (Features) | ![Features, light](screenshots/home-light-3.png) | ![Features, dark](screenshots/home-dark-3.png) |
-| Shop | ![Shop, light](screenshots/shop-light.png) | ![Shop, dark](screenshots/shop-dark.png) |
-| Shop (Products)| ![Shop, light](screenshots/shop-light-2.png) | ![Shop, dark](screenshots/shop-dark-2.png) |
-| Product details | ![Product details, light](screenshots/product-light.png) | ![Product details, dark](screenshots/product-dark.png) |
-| Product details (Pairings) | ![Product details, light](screenshots/product-light-2.png) | ![Product details, dark](screenshots/product-dark-2.png) |
-| Cart | ![Cart, light](screenshots/cart-light.png) | ![Cart, dark](screenshots/cart-dark.png) |
-| Cart (Order) | ![Cart, light](screenshots/cart-light-2.png) | ![Cart, dark](screenshots/cart-dark-2.png) |
-| Wishlist | ![Wishlist, light](screenshots/wishlist-light.png) | ![Wishlist, dark](screenshots/wishlist-dark.png) |
-| Wishlist (Items) | ![Wishlist, light](screenshots/wishlist-light-2.png) | ![Wishlist, dark](screenshots/wishlist-dark-2.png) |
-| Checkout | ![Checkout, light](screenshots/checkout-light.png) | ![Checkout](screenshots/checkout-dark.png) |
-| Checkout (Details) | ![Checkout, light](screenshots/checkout-light-2.png) | ![Checkout](screenshots/checkout-dark-2.png) |
-| Order Confirmation | ![Order, light](screenshots/order-light.png) | ![Order](screenshots/order-dark.png) |
-| Order Confirmation (Details) | ![Order, light](screenshots/order-light-2.png) | ![Order](screenshots/order-dark-2.png) |
-| Login & Register | ![Login, light](screenshots/login-light.png) | ![Login](screenshots/login-dark.png) |
-| Manage | ![Manage, light](screenshots/manage-light.png) | ![Manage, dark](screenshots/manage-dark.png) |
-| Manage (All Products)| ![Manage, light](screenshots/manage-light-2.png) | ![Manage, dark](screenshots/manage-dark-2.png) |
+| Home | <img src="screenshots/home-light.png" alt="Home, light" width="420"> | <img src="screenshots/home-dark.png" alt="Home, dark" width="420"> |
+| Home (Categories) | <img src="screenshots/home-light-2.png" alt="Categories, light" width="420"> | <img src="screenshots/home-dark-2.png" alt="Categories, dark" width="420"> |
+| Home (Features) | <img src="screenshots/home-light-3.png" alt="Features, light" width="420"> | <img src="screenshots/home-dark-3.png" alt="Features, dark" width="420"> |
+| Shop | <img src="screenshots/shop-light.png" alt="Shop, light" width="420"> | <img src="screenshots/shop-dark.png" alt="Shop, dark" width="420"> |
+| Shop (Products) | <img src="screenshots/shop-light-2.png" alt="Shop products, light" width="420"> | <img src="screenshots/shop-dark-2.png" alt="Shop products, dark" width="420"> |
+| Product details | <img src="screenshots/product-light.png" alt="Product details, light" width="420"> | <img src="screenshots/product-dark.png" alt="Product details, dark" width="420"> |
+| Product details (Pairings) | <img src="screenshots/product-light-2.png" alt="Pairings, light" width="420"> | <img src="screenshots/product-dark-2.png" alt="Pairings, dark" width="420"> |
+| Cart | <img src="screenshots/cart-light.png" alt="Cart, light" width="420"> | <img src="screenshots/cart-dark.png" alt="Cart, dark" width="420"> |
+| Cart (Order) | <img src="screenshots/cart-light-2.png" alt="Cart order, light" width="420"> | <img src="screenshots/cart-dark-2.png" alt="Cart order, dark" width="420"> |
+| Wishlist | <img src="screenshots/wishlist-light.png" alt="Wishlist, light" width="420"> | <img src="screenshots/wishlist-dark.png" alt="Wishlist, dark" width="420"> |
+| Wishlist (Items) | <img src="screenshots/wishlist-light-2.png" alt="Wishlist items, light" width="420"> | <img src="screenshots/wishlist-dark-2.png" alt="Wishlist items, dark" width="420"> |
+| Checkout | <img src="screenshots/checkout-light.png" alt="Checkout, light" width="420"> | <img src="screenshots/checkout-dark.png" alt="Checkout, dark" width="420"> |
+| Checkout (Details) | <img src="screenshots/checkout-light-2.png" alt="Checkout details, light" width="420"> | <img src="screenshots/checkout-dark-2.png" alt="Checkout details, dark" width="420"> |
+| Order Confirmation | <img src="screenshots/order-light.png" alt="Order, light" width="420"> | <img src="screenshots/order-dark.png" alt="Order, dark" width="420"> |
+| Order Confirmation (Details) | <img src="screenshots/order-light-2.png" alt="Order details, light" width="420"> | <img src="screenshots/order-dark-2.png" alt="Order details, dark" width="420"> |
+| Login & Register | <img src="screenshots/login-light.png" alt="Login, light" width="420"> | <img src="screenshots/login-dark.png" alt="Login, dark" width="420"> |
+| Manage | <img src="screenshots/manage-light.png" alt="Manage, light" width="420"> | <img src="screenshots/manage-dark.png" alt="Manage, dark" width="420"> |
+| Manage (All Products) | <img src="screenshots/manage-light-2.png" alt="Manage products, light" width="420"> | <img src="screenshots/manage-dark-2.png" alt="Manage products, dark" width="420"> |
