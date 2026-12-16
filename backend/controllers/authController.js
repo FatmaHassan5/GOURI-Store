@@ -172,6 +172,56 @@ const loginUser = async (req, res) => {
 
 
 // ==============================
+// Reset a forgotten password (verified by email + registered phone)
+// ==============================
+const resetPassword = async (req, res) => {
+    try {
+        const { email, phone, password } = req.body || {};
+
+        if ([email, phone, password].some(v => typeof v !== "string" || !v.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide email, phone and a new password"
+            });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 8 characters"
+            });
+        }
+
+        const user = await User.findOne({ email: email.trim().toLowerCase() });
+        const digits = value => String(value).replace(/\D/g, "");
+
+        if (!user || digits(user.phone) !== digits(phone)) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and phone number do not match any account"
+            });
+        }
+
+        user.password = await bcrypt.hash(password, 10);
+        await user.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Password changed. You can sign in now."
+        });
+
+    } catch (error) {
+        console.error("Reset Password Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Server error while resetting password"
+        });
+    }
+};
+
+
+// ==============================
 // Get Current Logged-in User
 // ==============================
 const getMe = async (req, res) => {
@@ -208,4 +258,4 @@ const getMe = async (req, res) => {
 
 
 // Export controller functions
-module.exports = { registerUser, loginUser, getMe };
+module.exports = { registerUser, loginUser, getMe, resetPassword };
