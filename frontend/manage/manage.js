@@ -48,7 +48,7 @@
     $('rows').innerHTML = products.map((p) =>
       '<tr><td><img class="thumb" src="' + esc(imgSrc(p.image)) + '" alt="" onerror="this.removeAttribute(\'src\')"></td>' +
       '<td>' + esc(p.name) + '</td><td>' + esc(p.category) + '</td>' +
-      '<td>$' + esc(p.price) + (p.oldPrice ? '<span class="old">$' + esc(p.oldPrice) + '</span>' : '') + '</td>' +
+      '<td>EGP ' + esc(p.price) + (p.oldPrice ? '<span class="old">EGP ' + esc(p.oldPrice) + '</span>' : '') + '</td>' +
       '<td><button class="row-btn" data-edit="' + esc(p._id) + '">Edit</button><button class="row-btn del" data-del="' + esc(p._id) + '">Delete</button></td></tr>'
     ).join('');
   }

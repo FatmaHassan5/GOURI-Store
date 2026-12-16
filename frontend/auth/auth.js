@@ -210,22 +210,36 @@ document.addEventListener("DOMContentLoaded", () => {
     // Redirect after successful authentication
     function continueToCheckout() {
 
-        const redirect =
-            new URLSearchParams(location.search).get("redirect");
+        const params = new URLSearchParams(location.search);
+        const redirect = params.get("redirect");
+        const from = params.get("from") || "";
 
-        const destination = redirect === "checkout"
-            ? "../checkout/checkout.html"
-            : "../home/index.html";
+        // only allow a page inside this site (no http:, no //)
+        const safeFrom = /^\.\.\/[\w\-\/]+\.html(\?[\w\-=&%.]*)?$/.test(from) ? from : "";
 
-        const message = redirect === "checkout"
-            ? "Welcome! Redirecting to checkout..."
-            : "Welcome! Redirecting to the store...";
+        let destination = "../home/index.html";
+        if (redirect === "checkout") destination = "../checkout/checkout.html";
+        else if (redirect === "back" && safeFrom) destination = safeFrom;
 
-        showMessage("loginMessage", message, true);
+        showMessage("loginMessage", "Welcome! Redirecting...", true);
 
         setTimeout(() => {
             window.location.href = destination;
-        }, 1000);
+        }, 800);
+    }
+
+    // Explain why the visitor was sent here
+    if (new URLSearchParams(location.search).get("need") === "login") {
+        showMessage("loginMessage", "Please log in or create an account to use the cart, wishlist and reviews.");
+    }
+
+    // Back button (top bar)
+    const backBtn = document.getElementById("backBtn");
+    if (backBtn) {
+        backBtn.addEventListener("click", () => {
+            if (document.referrer && history.length > 1) history.back();
+            else location.href = "../home/index.html";
+        });
     }
 
     // Prevent multiple submissions

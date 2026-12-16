@@ -56,3 +56,7 @@
   .gs-links { order: 3; width: 100%; margin-left: 0; gap: 26px; overflow-x: auto; white-space: nowrap; }
   .gs-login { width: 84px; height: 36px; }
 }
+
+/* ---------- Logged-in greeting next to the Logout button ---------- */
+.gs-hello { font-family: var(--gs-body-font); font-size: 14px; font-weight: 600; margin: 0 14px 0 auto; color: inherit; white-space: nowrap; }
+.nav .gs-hello { color: #fff; margin: 0 14px; }

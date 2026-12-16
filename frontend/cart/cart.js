@@ -12,7 +12,7 @@
                      already resolved HERE. Removed when no code is applied.
    "gouri_theme"     plain string "light" | "dark" (never JSON.parse it)
    "gouri_wishlist"  JSON array (only its length is read, for the header badge)
-   "gouri_user"      set by Login/Register when someone signs in
+   "gouri_auth"      login session saved by auth.js (read with GouriAuth.getSession())
 
    Items that use `qty` instead of `quantity` are accepted and fixed
    automatically, so a teammate's slip will not break this page.
@@ -28,16 +28,8 @@
     discountKey: "gouri_discount",
     themeKey: "gouri_theme",
     wishlistKey: "gouri_wishlist",
-    userKey: "gouri_user",
 
-    // Same money rules as checkout.js, so both pages show the same total.
-    // If the team changes them, change BOTH files.
-    freeDeliveryThreshold: 1500, // EGP
-    flatDeliveryFee: 60, // EGP
-    taxRate: 0.072,
-
-    giftThreshold: 2000, // EGP, free gift (Cart banner only)
-    maxQty: 10,
+    // Delivery, tax, gift and max quantity come from the API (see RULES below).
 
     // Set requireLogin to true to ask for sign-in before checkout.
     requireLogin: true,
@@ -45,9 +37,8 @@
     checkoutUrl: "../checkout/checkout.html",
   };
 
-  const PROMO_CODES = {
-    ELEGANCE20: { type: "percent", value: 10, label: "10% off" },
-  };
+  // Store rules from GET /api/settings: { deliveryFee, freeDeliveryFrom, taxRate, giftFrom, maxQty }
+  let RULES = null;
 
   /* ---------------------------------------------------------
      HELPERS
@@ -74,6 +65,7 @@
 
   let cart = [];
   let promo = null; // applied code, or null
+  let promoRule = null; // rule of the applied code, from GET /api/settings/promo/:code
 
   /* ---------------------------------------------------------
      LOAD / SAVE
@@ -86,7 +78,7 @@
     const item = Object.assign({}, i, {
       id: String(i.id),
       price: price,
-      quantity: Math.min(Math.max(quantity, 1), CONFIG.maxQty),
+      quantity: Math.min(Math.max(quantity, 1), RULES.maxQty),
     });
     delete item.qty;
     return item;
@@ -103,8 +95,20 @@
       .filter(Boolean);
     if (raw !== null) writeJSON(CONFIG.cartKey, cart);
 
+    // the saved code is checked with the API in syncWithApi()
     const d = readJSON(CONFIG.discountKey, null);
-    promo = d && d.code && PROMO_CODES[String(d.code).toUpperCase()] ? String(d.code).toUpperCase() : null;
+    promo = d && d.code ? String(d.code).toUpperCase() : null;
+    promoRule = null;
+  }
+
+  // Prices and promo code always come from the database
+  async function syncWithApi() {
+    cart = await GouriSettings.refreshItems(cart);
+    if (promo) {
+      promoRule = await GouriSettings.promo(promo).catch(function () { return null; });
+      if (!promoRule) promo = null;
+    }
+    persist();
   }
 
   function persist() {
@@ -123,14 +127,10 @@
   --------------------------------------------------------- */
   function totals() {
     const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
-    let discount = 0;
-    if (promo && PROMO_CODES[promo]) {
-      const p = PROMO_CODES[promo];
-      discount = p.type === "percent" ? round2((subtotal * p.value) / 100) : Math.min(p.value, subtotal);
-    }
+    const discount = GouriSettings.discountAmount(promoRule, subtotal);
     const discounted = Math.max(subtotal - discount, 0);
-    const delivery = subtotal === 0 ? 0 : subtotal >= CONFIG.freeDeliveryThreshold ? 0 : CONFIG.flatDeliveryFee;
-    const tax = round2(discounted * CONFIG.taxRate);
+    const delivery = subtotal === 0 ? 0 : subtotal >= RULES.freeDeliveryFrom ? 0 : RULES.deliveryFee;
+    const tax = round2(discounted * RULES.taxRate);
     const total = Math.max(discounted + delivery + tax, 0);
     return { subtotal, discount, delivery, tax, total };
   }
@@ -188,7 +188,7 @@
           <div class="qty">
             <button data-action="dec" aria-label="Decrease quantity" ${i.quantity <= 1 ? "disabled" : ""}>−</button>
             <span>${i.quantity}</span>
-            <button data-action="inc" aria-label="Increase quantity" ${i.quantity >= CONFIG.maxQty ? "disabled" : ""}>+</button>
+            <button data-action="inc" aria-label="Increase quantity" ${i.quantity >= RULES.maxQty ? "disabled" : ""}>+</button>
           </div>
           <div class="item-price">${money(i.price * i.quantity)}</div>
         </div>
@@ -199,8 +199,8 @@
   }
 
   function renderOffer(subtotal) {
-    const left = Math.max(CONFIG.giftThreshold - subtotal, 0);
-    $("progressBar").style.width = Math.min((subtotal / CONFIG.giftThreshold) * 100, 100) + "%";
+    const left = Math.max(RULES.giftFrom - subtotal, 0);
+    $("progressBar").style.width = Math.min((subtotal / RULES.giftFrom) * 100, 100) + "%";
     if (left > 0) {
       $("offerAway").innerHTML = money(left) + "<br>away";
       $("offerText").innerHTML = "Add <b>" + money(left) + "</b> more to get a free gift.";
@@ -218,7 +218,7 @@
     $("promoBtn").textContent = active ? "Applied" : "Apply";
     $("promoBtn").disabled = active;
     if (active) {
-      showPromoMsg("ok", promo + " applied (" + PROMO_CODES[promo].label + ")", true);
+      showPromoMsg("ok", promo + " applied (" + promoRule.label + ")", true);
     } else if ($("promoMsg").classList.contains("ok")) {
       $("promoMsg").hidden = true;
     }
@@ -251,7 +251,7 @@
   --------------------------------------------------------- */
   $("cartItems").addEventListener("click", function (e) {
     const btn = e.target.closest("button[data-action]");
-    if (!btn) return;
+    if (!btn || !RULES) return;
     const card = btn.closest(".item");
     const item = cart.find((i) => i.id === card.dataset.id);
     if (!item) return;
@@ -266,26 +266,34 @@
       }, 230);
       return;
     }
-    if (btn.dataset.action === "inc" && item.quantity < CONFIG.maxQty) item.quantity++;
+    if (btn.dataset.action === "inc" && item.quantity < RULES.maxQty) item.quantity++;
     if (btn.dataset.action === "dec" && item.quantity > 1) item.quantity--;
     persist();
     render();
   });
 
-  $("promoForm").addEventListener("submit", function (e) {
+  $("promoForm").addEventListener("submit", async function (e) {
     e.preventDefault();
-    if (promo) return;
+    if (promo || !RULES) return;
     const code = $("promoInput").value.trim().toUpperCase();
     if (!code) return showPromoMsg("err", "Please enter a code.", false);
-    if (!PROMO_CODES[code]) return showPromoMsg("err", "This code is not valid.", false);
+    let rule = null;
+    try {
+      rule = await GouriSettings.promo(code);
+    } catch (err) {
+      return showPromoMsg("err", "Cannot reach the server.", false);
+    }
+    if (!rule) return showPromoMsg("err", "This code is not valid.", false);
     if (!cart.length) return showPromoMsg("err", "Add a product to your cart first.", false);
     promo = code;
+    promoRule = rule;
     persist();
     render();
   });
 
   function removePromo() {
     promo = null;
+    promoRule = null;
     $("promoInput").value = "";
     $("promoMsg").hidden = true;
     persist();
@@ -296,6 +304,7 @@
     if (!confirm("Remove all items from your cart?")) return;
     cart = [];
     promo = null;
+    promoRule = null;
     persist();
     render();
   });
@@ -304,8 +313,8 @@
   $("checkoutBtn").addEventListener("click", function () {
     if (!cart.length) return;
     persist();
-    const user = readJSON(CONFIG.userKey, null) || readJSON("gouri_current_user", null) ||
-      (function () { try { return JSON.parse(sessionStorage.getItem("gouri_current_user")); } catch (e) { return null; } })();
+    // The login session is saved by auth.js as "gouri_auth" (read through shell.js)
+    const user = window.GouriAuth && GouriAuth.getSession();
     location.href = CONFIG.requireLogin && !user ? CONFIG.loginUrl : CONFIG.checkoutUrl;
   });
 
@@ -342,21 +351,30 @@
   /* ---------------------------------------------------------
      INIT — also re-sync if another tab changes the data
   --------------------------------------------------------- */
-  loadState();
-  render();
+  // Load the store rules, then the cart (with current prices from the API), then draw the page
+  async function start() {
+    try {
+      RULES = await GouriSettings.load();
+      loadState();
+      await syncWithApi();
+      render();
+    } catch (err) {
+      $("subtitle").textContent = "Cannot reach the server. Please try again.";
+      $("checkoutBtn").disabled = true;
+    }
+  }
+  start();
   // Back/Forward can show a cached copy of this page, so read the data again
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
     let theme = null;
     try { theme = localStorage.getItem(CONFIG.themeKey); } catch (err) { /* ignore */ }
     applyTheme(theme === "dark" ? "dark" : "light", false);
-    loadState();
-    render();
+    start();
   });
   window.addEventListener("storage", function (e) {
     if ([CONFIG.cartKey, CONFIG.discountKey, CONFIG.wishlistKey].indexOf(e.key) !== -1) {
-      loadState();
-      render();
+      start();
     }
   });
 })();

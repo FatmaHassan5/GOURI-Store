@@ -122,7 +122,7 @@
             <label for="phone">Phone Number</label>
             <div class="field__control">
               <svg class="field__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 4.5h3L10 8l-2 1.6a11 11 0 0 0 5.4 5.4L15 13l3.5 1.5v3a2 2 0 0 1-2.2 2C10.3 19 5 13.7 4.5 7.7A2 2 0 0 1 6.4 5.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-              <input type="tel" id="phone" name="phone" placeholder="+1 (555) 234-8901" autocomplete="tel" required>
+              <input type="tel" id="phone" name="phone" placeholder="+20 100 000 0000" autocomplete="tel" required>
             </div>
             <p class="field__error" id="phone-error" role="alert"></p>
           </div>
@@ -131,7 +131,7 @@
             <label for="postalCode">Postal Code</label>
             <div class="field__control">
               <svg class="field__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9h17" stroke="currentColor" stroke-width="1.6"/></svg>
-              <input type="text" id="postalCode" name="postalCode" placeholder="94107" autocomplete="postal-code" required>
+              <input type="text" id="postalCode" name="postalCode" placeholder="21500" autocomplete="postal-code" required>
             </div>
             <p class="field__error" id="postalCode-error" role="alert"></p>
           </div>
@@ -219,19 +219,19 @@
           <dl class="price-breakdown" id="priceBreakdown">
             <div class="price-row">
               <dt>Subtotal</dt>
-              <dd id="priceSubtotal">$0.00</dd>
+              <dd id="priceSubtotal">EGP 0</dd>
             </div>
             <div class="price-row price-row--discount" id="discountRow" hidden>
               <dt>Discount <span class="discount-code" id="discountCode"></span></dt>
-              <dd id="priceDiscount">−$0.00</dd>
+              <dd id="priceDiscount">−EGP 0</dd>
             </div>
             <div class="price-row">
               <dt>Delivery</dt>
-              <dd id="priceDelivery">$0.00</dd>
+              <dd id="priceDelivery">EGP 0</dd>
             </div>
             <div class="price-row">
               <dt>Estimated Taxes</dt>
-              <dd id="priceTax">$0.00</dd>
+              <dd id="priceTax">EGP 0</dd>
             </div>
           </dl>
 
@@ -240,7 +240,7 @@
               <p class="price-total__label">Total Due</p>
               <p class="price-total__caption">Payable upon arrival</p>
             </div>
-            <p class="price-total__amount" id="priceTotal">$0.00</p>
+            <p class="price-total__amount" id="priceTotal">EGP 0</p>
           </div>
         </div>
       </section>
@@ -256,7 +256,7 @@
       <!-- Place Order -->
       <button type="submit" class="place-order-btn" id="placeOrderBtn">
         <span>Place Order</span>
-        <span class="place-order-btn__amount" id="placeOrderAmount">$0.00</span>
+        <span class="place-order-btn__amount" id="placeOrderAmount">EGP 0</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
 
@@ -286,6 +286,7 @@
 </div>
 
 <script src="../shared/shell.js"></script>
+<script src="../shared/settings.js"></script>
 <script src="checkout.js"></script>
 <script>
 /* Yara gives a short tip for the field you're on (purely decorative) */

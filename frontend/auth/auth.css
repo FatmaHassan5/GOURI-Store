@@ -830,3 +830,9 @@ html[data-theme="dark"] .primary-button {
     color: #291D27;
 }
 [hidden] { display: none !important; }
+
+/* Top navigation bar on the login page */
+.auth-topbar { display: flex; align-items: center; gap: 18px; padding: 18px 32px; font-family: 'Inter', Arial, sans-serif; }
+.auth-back { background: none; border: 1px solid var(--border, #cfcfcf); color: var(--text-primary, #1c1c1c); border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+.auth-home { color: var(--text-primary, #1c1c1c); text-decoration: none; font-weight: 500; }
+.auth-back:hover, .auth-home:hover { color: var(--rosewood, #f2a62e); border-color: var(--rosewood, #f2a62e); }

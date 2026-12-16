@@ -242,7 +242,7 @@ var NO_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(
 // product images are saved from the frontend folder, this page is one folder deeper
 function imageForInnerPage(image) {
   if (!image) return NO_IMAGE;
-  if (/^(https?:|data:|\.\.\/)/i.test(image)) return image;
+  if (/^(https?:|data:|\.\.\/|\/)/i.test(image)) return image;
   return "../" + image;
 }
 
@@ -394,3 +394,30 @@ document.getElementById("pickWish").onclick = function () {
   updateBadges();
   showHeart();
 };
+
+
+/* ========== Category tiles: photos come from /api/categories ========== */
+
+function loadCategoryTiles() {
+  getData("/categories")
+    .then(function (list) {
+      var byCategory = {};
+      for (var i = 0; i < list.length; i++) {
+        byCategory[list[i].name] = list[i];
+      }
+      var tiles = document.querySelectorAll("#categories .tile");
+      for (var j = 0; j < tiles.length; j++) {
+        var name = tiles[j].querySelector("span").textContent.trim();
+        var best = byCategory[name];
+        if (!best || !best.image) continue;
+        var pic = tiles[j].querySelector("img");
+        pic.src = imageForInnerPage(best.image);
+        pic.alt = best.name;
+      }
+    })
+    .catch(function () {
+      // keep the default tile pictures if the server does not answer
+    });
+}
+
+loadCategoryTiles();

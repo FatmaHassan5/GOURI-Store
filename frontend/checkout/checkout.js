@@ -62,17 +62,17 @@
        render a full confirmation screen. Until that page exists,
        this page shows an in-place success state instead.
 
-   DELIVERY & TAX RULES (demo logic — adjust to real business rules)
+   DELIVERY & TAX RULES
    -------------------------------------------------------------
-   - Delivery is free over EGP 1500 subtotal, otherwise a flat EGP 60 (same as cart.js).
-   - Estimated tax is a flat 7.2% of (subtotal - discount).
-   These live in the CONFIG object below for easy tweaking.
+   The delivery fee, the free-delivery limit and the tax rate come from the API
+   (GET /api/settings, defined in backend/config/store.js), so cart and checkout
+   always show the same total.
    ============================================================ */
 
 (function () {
   // Browsing is open to everyone; buying needs an account.
-  var user = null;
-  try { user = JSON.parse(localStorage.getItem("gouri_current_user") || sessionStorage.getItem("gouri_current_user")); } catch (e) { /* ignore */ }
+  // The login session is saved by auth.js as "gouri_auth" (read through shell.js)
+  var user = window.GouriAuth && GouriAuth.getSession();
   if (!user) { location.replace("../auth/login.html?redirect=checkout"); }
 })();
 
@@ -87,9 +87,7 @@
     discountKey: "gouri_discount",
     themeKey: "gouri_theme",
     lastOrderKey: "gouri_last_order",
-    freeDeliveryThreshold: 1500, // EGP (same as cart.js)
-    flatDeliveryFee: 60, // EGP (same as cart.js)
-    taxRate: 0.072,
+    // Delivery fee, free-delivery limit and tax rate come from the API (see RULES below).
     // No Home or Shop page exists anywhere in this project yet — only
     // checkout.html/.css/.js have been built. Once a real Home or Shop
     // page is added to the repo, set this to its actual filename (e.g.
@@ -99,6 +97,9 @@
     homeUrl: "../home/index.html",
     orderConfirmationUrl: "../order_confirmation/order-confirmation.html",
   };
+
+  // Store rules from GET /api/settings: { deliveryFee, freeDeliveryFrom, taxRate }
+  let RULES = null;
 
   const PLACEHOLDER_IMAGE =
     "data:image/svg+xml;utf8," +
@@ -288,8 +289,8 @@
     const discountAmount = discount && typeof discount.amount === "number" ? discount.amount : 0;
     const discountedSubtotal = Math.max(subtotal - discountAmount, 0);
 
-    const delivery = subtotal === 0 ? 0 : subtotal >= CONFIG.freeDeliveryThreshold ? 0 : CONFIG.flatDeliveryFee;
-    const tax = Math.round(discountedSubtotal * CONFIG.taxRate * 100) / 100;
+    const delivery = subtotal === 0 ? 0 : subtotal >= RULES.freeDeliveryFrom ? 0 : RULES.deliveryFee;
+    const tax = Math.round(discountedSubtotal * RULES.taxRate * 100) / 100;
 
     const total = Math.max(discountedSubtotal + delivery + tax, 0);
 
@@ -493,7 +494,7 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
 
-    if (isSubmitting) return; // guard against duplicate submissions
+    if (isSubmitting || !RULES) return; // guard against duplicate submissions
 
     // 1. Validate shipping fields
     const fieldsValid = validateAllFields();
@@ -581,9 +582,36 @@
   /* ---------------------------------------------------------
      INIT
   --------------------------------------------------------- */
-  function init() {
+  // The saved promo code is checked again, so the discount always matches the current prices
+  async function refreshDiscount() {
+    if (!discount || !discount.code) { discount = null; return; }
+    const rule = await GouriSettings.promo(discount.code);
+    if (!rule) {
+      discount = null;
+      try { localStorage.removeItem(CONFIG.discountKey); } catch (err) { /* ignore */ }
+      return;
+    }
+    const subtotal = cart.reduce(function (sum, item) {
+      return sum + (Number(item.price) || 0) * (Number(item.quantity) || 1);
+    }, 0);
+    discount = { code: discount.code, amount: GouriSettings.discountAmount(rule, subtotal) };
+    writeJSON(CONFIG.discountKey, discount);
+  }
+
+  async function init() {
     initTheme();
-    loadCart();
+    try {
+      RULES = await GouriSettings.load();
+      loadCart();
+      // prices come from the database, not from what was saved earlier
+      cart = await GouriSettings.refreshItems(cart);
+      writeJSON(CONFIG.cartKey, cart);
+      await refreshDiscount();
+    } catch (err) {
+      placeOrderBtn.disabled = true;
+      alertInline("Cannot reach the server. Please try again.");
+      return;
+    }
     renderCart();
   }
 

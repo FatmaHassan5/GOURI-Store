@@ -13,16 +13,15 @@
     cartKey: "gouri_cart",
     discountKey: "gouri_discount",
     themeKey: "gouri_theme",
-    maxQty: 10,
+    maxQty: 1, // replaced by the value from GET /api/settings when the page loads
     checkoutUrl: "../checkout/checkout.html",
-    promoCodes: { ELEGANCE20: { type: "percent", value: 10 } },
   };
 
   /* ---------- Product data: comes from the API (see loadProduct below) ---------- */
   const API = location.port === "5000" ? "/api" : "http://localhost:5000/api";
   const FALLBACK_IMG = "../images/logo.svg";
   const productId = new URLSearchParams(location.search).get("id");
-  let PRODUCT = null;   // { id, name, image, category, brand, basePrice, saving, hasSizes, sizes }
+  let PRODUCT = null;   // { id, name, image, category, brand, basePrice, saving }
   let WISH_ITEM = null; // wishlist uses one entry per product (same id the Shop page uses)
 
   // image path from the database: full links stay as they are, local ones live in the shop folder
@@ -31,24 +30,18 @@
 
   function buildProduct(p) {
     const id = String(p._id);
-    const hasSizes = p.category !== "Beauty Tools"; // tools are not sold by volume
     const price = Number(p.price);
     PRODUCT = {
       id: id,
       name: p.name,
       image: imgSrc(p.image),
       category: p.category,
-      brand: "GOURI",
+      brand: p.brand || "GOURI",
       basePrice: price,
       saving: p.oldPrice && Number(p.oldPrice) > price ? Number(p.oldPrice) - price : 0, // old price = price + saving
-      hasSizes: hasSizes,
-      sizes: {
-        30: { id: id, extra: 0, note: hasSizes ? "30ml / 1.0 fl oz" : "", variant: hasSizes ? "30ml" : "" },
-        50: { id: id + "-50", extra: 24, note: "50ml / 1.7 fl oz", variant: "50ml" },
-      },
     };
     WISH_ITEM = {
-      id: PRODUCT.sizes[30].id, name: PRODUCT.name, price: PRODUCT.basePrice, variant: PRODUCT.sizes[30].variant,
+      id: PRODUCT.id, name: PRODUCT.name, price: PRODUCT.basePrice, variant: "",
       image: PRODUCT.image, category: PRODUCT.category, brand: PRODUCT.brand,
     };
   }
@@ -56,7 +49,6 @@
   /* ---------- Helpers ---------- */
   const $ = (id) => document.getElementById(id);
   const money = (n) => "EGP " + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
-  const round2 = (n) => Math.round(n * 100) / 100;
 
   function readJSON(key, fallback) {
     try {
@@ -72,10 +64,9 @@
   const qtyOf = (i) => Math.floor(Number(i.quantity != null ? i.quantity : i.qty)) || 1;
 
   /* ---------- State ---------- */
-  let size = 30;
   let qty = 1;
 
-  const unitPrice = () => PRODUCT.basePrice + PRODUCT.sizes[size].extra;
+  const unitPrice = () => PRODUCT.basePrice;
 
   /* ---------- Toast ---------- */
   let toastTimer;
@@ -97,11 +88,11 @@
   function syncDiscount(cart) {
     const d = readJSON(CONFIG.discountKey, null);
     if (!d || !d.code) return;
-    const rule = CONFIG.promoCodes[String(d.code).toUpperCase()];
-    if (!rule) return;
     const subtotal = cart.reduce((s, i) => s + Number(i.price) * qtyOf(i), 0);
-    const amount = rule.type === "percent" ? round2((subtotal * rule.value) / 100) : Math.min(rule.value, subtotal);
-    writeJSON(CONFIG.discountKey, { code: String(d.code).toUpperCase(), amount: amount });
+    GouriSettings.promo(d.code).then(function (rule) {
+      if (!rule) return;
+      writeJSON(CONFIG.discountKey, { code: String(d.code).toUpperCase(), amount: GouriSettings.discountAmount(rule, subtotal) });
+    }).catch(function () { /* the cart page checks the code again */ });
   }
 
   // returns "added" | "increased" | "maxed"
@@ -148,7 +139,6 @@
     $("qtyVal").textContent = qty;
     $("qtyDec").disabled = qty <= 1;
     $("qtyInc").disabled = qty >= CONFIG.maxQty;
-    $("sizeNote").textContent = PRODUCT.sizes[size].note;
   }
 
   $("qtyDec").addEventListener("click", function () { if (qty > 1) { qty--; renderPrice(); } });
@@ -156,23 +146,10 @@
     if (qty < CONFIG.maxQty) { qty++; renderPrice(); } else toast("Maximum of " + CONFIG.maxQty + " per order");
   });
 
-  $("sizeOptions").addEventListener("click", function (e) {
-    const btn = e.target.closest(".size-btn");
-    if (!btn) return;
-    size = Number(btn.dataset.size);
-    document.querySelectorAll(".size-btn").forEach(function (b) {
-      const on = b === btn;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-checked", on ? "true" : "false");
-    });
-    renderPrice();
-  });
-
   /* ---------- Add to bag / Buy now ---------- */
   function addCurrentToCart() {
-    const s = PRODUCT.sizes[size];
     return addToCart({
-      id: s.id, name: PRODUCT.name, price: unitPrice(), variant: s.variant,
+      id: PRODUCT.id, name: PRODUCT.name, price: unitPrice(), variant: "",
       image: PRODUCT.image, category: PRODUCT.category, brand: PRODUCT.brand,
     }, qty);
   }
@@ -293,6 +270,9 @@
     }
     let res;
     try {
+      const rules = await GouriSettings.load();
+      CONFIG.maxQty = rules.maxQty;
+      $("shipsText").textContent = "Ships in " + rules.dispatchHours + "h";
       res = await fetch(API + "/products/" + encodeURIComponent(productId));
     } catch (err) {
       $("crumbName").textContent = "Error";
@@ -319,7 +299,7 @@
     $("crumbCat").href = "../shop/shop.html?category=" + encodeURIComponent(p.category);
     $("crumbName").textContent = p.name;
     $("productTitle").textContent = p.name;
-    $("brandName").textContent = "Gouri Botanicals";
+    $("brandName").textContent = PRODUCT.brand;
     const n = Number(p.reviewsCount) || 0;
     $("ratingVal").textContent = (Number(p.rating) || 0).toFixed(1);
     $("ratingCount").textContent = "(" + n + " review" + (n === 1 ? "" : "s") + ")";
@@ -335,8 +315,6 @@
     main.onerror = thumbErr; main.src = PRODUCT.image; main.alt = p.name;
     const t = $("thumb1"); t.dataset.src = PRODUCT.image; t.dataset.alt = p.name;
     $("thumb1Img").onerror = thumbErr; $("thumb1Img").src = PRODUCT.image;
-    // size picker only for products sold by volume
-    $("sizeBox").hidden = !PRODUCT.hasSizes;
     renderPrice();
     renderWish();
     status.hidden = true;

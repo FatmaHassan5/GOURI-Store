@@ -27,6 +27,20 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// GET the best product (highest rating, then most reviews) of every category
+router.get('/featured', async (req, res, next) => {
+  try {
+    const data = await Product.aggregate([
+      { $sort: { rating: -1, reviewsCount: -1 } },
+      { $group: { _id: '$category', product: { $first: '$$ROOT' } } },
+      { $replaceRoot: { newRoot: '$product' } }
+    ]);
+    res.status(200).json({ count: data.length, data });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET products by category
 router.get('/category/:category', async (req, res, next) => {
   try {

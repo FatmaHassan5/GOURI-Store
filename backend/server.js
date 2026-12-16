@@ -8,6 +8,7 @@ const productWriteRoutes = require('./routes/productWriteRoutes');
 const productDeleteRoutes = require('./routes/productDeleteRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const authRoutes = require('./routes/authRoutes');
+const settingsRoutes = require('./routes/settingsRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -19,6 +20,19 @@ app.use('/api/products', productWriteRoutes);
 app.use('/api/products', productDeleteRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/settings', settingsRoutes);
+// Category photos for the home page (the files are in frontend/images)
+app.get('/api/categories', (req, res) => {
+  res.json({
+    data: [
+      { name: 'Skincare', image: '/images/skincare.jpg' },
+      { name: 'Haircare', image: '/images/haircare.jpg' },
+      { name: 'Body Care', image: '/images/body-care.jpg' },
+      { name: 'Fragrances', image: '/images/fragrances.jpg' }
+    ]
+  });
+});
+
 // Quick check that the server is alive
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });

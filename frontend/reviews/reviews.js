@@ -12,7 +12,11 @@
 
   async function request(path, options) {
     let res;
-    try { res = await fetch(API + path, options); } catch (e) { throw new Error('Cannot reach the server.'); }
+    try {
+      var sess = (window.GouriAuth && GouriAuth.getSession()) || null;
+      if (sess && options && options.headers) options.headers['Authorization'] = 'Bearer ' + sess.token;
+      res = await fetch(API + path, options);
+    } catch (e) { throw new Error('Cannot reach the server.'); }
     let data = {}; try { data = await res.json(); } catch (e) {}
     if (!res.ok) throw new Error(data.error || 'Request failed (' + res.status + ')');
     return data;
@@ -23,6 +27,8 @@
     '<select id="rvRating" aria-label="Rating"><option value="">Rating…</option><option value="5">★★★★★ 5</option><option value="4">★★★★ 4</option><option value="3">★★★ 3</option><option value="2">★★ 2</option><option value="1">★ 1</option></select>' +
     '<input id="rvTitle" placeholder="Title (optional)" maxlength="100"><textarea id="rvComment" rows="3" placeholder="Your review" maxlength="1000"></textarea>' +
     '<p class="rv-msg" id="rvMsg" role="alert" hidden></p><button type="submit">Submit review</button></form>';
+  const _s = window.GouriAuth && GouriAuth.getSession();
+  if (_s) { const n = document.getElementById('rvName'); n.value = _s.user.name; n.readOnly = true; }
   const list = document.getElementById('rvList'), msg = document.getElementById('rvMsg'), form = document.getElementById('rvForm');
 
   function say(text, type) { msg.textContent = text; msg.className = 'rv-msg ' + type; msg.hidden = !text; }

@@ -40,7 +40,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 }
 
 /* Hero */
-main{max-width:1200px;margin:0 auto;padding:0 18px}
+main{max-width:1280px;margin:0 auto;padding:0 18px}
 .hero{text-align:center;padding:14px 4px 22px}
 .hero-badge{position:relative;width:104px;height:104px;margin:0 auto 16px;display:grid;place-items:center}
 .hero-ring{position:absolute;inset:0;border-radius:50%;background:var(--card);box-shadow:0 4px 18px var(--gold-glow)}
@@ -229,7 +229,7 @@ main{max-width:1200px;margin:0 auto;padding:0 18px}
   .actions{margin-top:30px}
 }
 @media (min-width:1280px){
-  main{max-width:1240px}
+  main{max-width:1280px}
 }
 @media (max-width:420px){
   .hero-title{font-size:28px}
